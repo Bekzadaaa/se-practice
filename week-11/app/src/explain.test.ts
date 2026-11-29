@@ -268,3 +268,34 @@ describe('V1: negations the word list missed must not pass for an available requ
     expect(validateOutput({ explanation: 'It is not available because it overlaps another booking.' }, overlap)).toBe(null);
   });
 });
+
+describe('V3: the stated reason must be the checker’s reason', () => {
+  const overlap = inputFor(request(630, 690), '10:30', '11:30');
+  const blocked = inputFor(request(700, 760, { blocked: true }), '11:40', '12:40');
+
+  test('V3 F2: "blocked" or "at most 2 hours" for an overlap is rejected', () => {
+    expect(validateOutput({ explanation: 'Unavailable because the room is blocked.' }, overlap)).not.toBe(null);
+    expect(validateOutput({ explanation: 'Unavailable because a booking can last at most 2 hours.' }, overlap)).not.toBe(null);
+  });
+
+  test('V3 F2: an unavailable answer that names no reason at all is rejected', () => {
+    expect(validateOutput({ explanation: 'Sorry, that room is unavailable.' }, blocked)).not.toBe(null);
+  });
+
+  test('V3 F2: the right reason is accepted for every unavailable code', () => {
+    expect(validateOutput({ explanation: 'Unavailable because it overlaps an existing booking.' }, overlap)).toBe(null);
+    expect(validateOutput({ explanation: 'Unavailable because the room is blocked.' }, blocked)).toBe(null);
+  });
+
+  test('V3 F2: the mock adapter’s own answer passes for every reason code', async () => {
+    const cases: [BookingRequest, string, string][] = [
+      [request(660, 720), '11:00', '12:00'], [request(750, 720), '12:30', '12:00'], [request(480, 510), '08:00', '08:30'],
+      [request(720, 841), '12:00', '14:01'], [request(700, 760, { blocked: true }), '11:40', '12:40'], [request(630, 690), '10:30', '11:30'],
+    ];
+    for (const [req, s, e] of cases) {
+      const r = await explainAvailability(inputFor(req, s, e), mockAdapter);
+      if (r.status !== 'explained') throw new Error('rejected');
+      expect(r.source).toBe('adapter');
+    }
+  });
+});

@@ -97,6 +97,21 @@ const NEGATED_OK = /\b(?:does not|doesn't|do not|don't|no|without|not)\s+(?:over
 const POSITIVE = /\b(?:available|free)\b/g;
 const NEGATOR = /\b(?:not|no longer|never|won't|isn't|aren't|wasn't|weren't|cannot|can't)\b/;
 
+// What each unavailable reason sounds like in plain words. An unavailable answer must use the
+// words of the checker's reason and none of another reason's (F2: the stated reason is the checker's).
+const REASON_WORDS: Record<Exclude<ReasonCode, 'available'>, RegExp> = {
+  invalid_time: /\b(?:end time|before the start|after the start|same day|within the day|outside the day|invalid)\b/,
+  past_time: /\b(?:current time|in the past|already (?:started|passed)|has passed|have passed)\b/,
+  too_long: /\b(?:2 hours|two hours|120 minutes|too long|longer than|at most)\b/,
+  room_blocked: /\bblocked\b/,
+  overlap: /\b(?:overlap\w*|conflict\w*|clash\w*|already booked|existing booking)\b/,
+};
+
+function statedReasons(text: string): ReasonCode[] {
+  const plain = text.replace(/[’‘]/g, "'").toLowerCase().replace(NEGATED_OK, ' ');
+  return (Object.keys(REASON_WORDS) as (keyof typeof REASON_WORDS)[]).filter((code) => REASON_WORDS[code].test(plain));
+}
+
 function pad(time: string): string {
   return time.length === 4 ? '0' + time : time;
 }
@@ -141,6 +156,14 @@ export function validateOutput(output: unknown, input: ExplainInput): string | n
   const { open, closed } = claims(t);
   if (input.isAvailable && (closed || !open)) return 'explanation does not agree with the decision (Available)';
   if (!input.isAvailable && (open || !closed)) return 'explanation does not agree with the decision (Unavailable)';
+
+  // F2: the reason it gives is the checker's reason, and no other.
+  const reasons = statedReasons(t);
+  if (input.reasonCode === 'available') {
+    if (reasons.length > 0) return 'explanation gives a reason for an available request: ' + reasons.join(', ');
+  } else if (!reasons.includes(input.reasonCode) || reasons.some((r) => r !== input.reasonCode)) {
+    return 'explanation does not state the reason ' + input.reasonCode;
+  }
   return null;
 }
 
