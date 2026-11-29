@@ -73,7 +73,6 @@ export function validateInput(input: unknown): string[] {
     const label = i.roomLabel.trim();
     if (label.length < 1) problems.push('roomLabel must not be empty');
     else if (label.length > MAX_LABEL_LENGTH) problems.push(`roomLabel must be at most ${MAX_LABEL_LENGTH} characters`);
-    // eslint-disable-next-line no-control-regex
     else if (/[\u0000-\u001f\u007f]/.test(label)) problems.push('roomLabel must not contain control characters');
   }
   if (typeof i.start !== 'string' || !TIME.test(i.start)) problems.push('start must be a time like 09:30');
@@ -89,9 +88,14 @@ export function validateInput(input: unknown): string[] {
 
 // ---- validating the output (F2) -------------------------------------------------------------
 
-// Phrases that say "not available". Checked after harmless negations are removed.
-const NEGATIVE = /\b(unavailable|not available|isn't available|is not available|not free|cannot|can't|can not|already booked|overlaps?|overlapping|blocked|too long|not allowed|rejected)\b/i;
-const NEGATED_OK = /\b(?:does not|doesn't|do not|don't|no|without|not)\s+(?:overlap\w*|conflict\w*|clash\w*)/gi;
+// Words that say the request is NOT possible. Harmless negations ("does not overlap", "not blocked")
+// are removed first, so an honest "available" answer is not rejected for mentioning them.
+const NEGATIVE = /\b(?:unavailable|cannot|can't|can not|already booked|overlaps?|overlapping|blocked|too long|not allowed|rejected)\b/;
+const NEGATED_OK = /\b(?:does not|doesn't|do not|don't|no|without|not)\s+(?:overlap\w*|conflict\w*|clash\w*|blocked)/g;
+// A word that claims the room is open. It counts as a claim of "available" unless a negator comes
+// just before it ("not currently available", "no longer available", "won't be available").
+const POSITIVE = /\b(?:available|free)\b/g;
+const NEGATOR = /\b(?:not|no longer|never|won't|isn't|aren't|wasn't|weren't|cannot|can't)\b/;
 
 function pad(time: string): string {
   return time.length === 4 ? '0' + time : time;
@@ -99,6 +103,20 @@ function pad(time: string): string {
 
 function sentenceCount(text: string): number {
   return text.split(/[.!?]+(?:\s+|$)/).filter((s) => s.trim().length > 0).length;
+}
+
+// What the text claims about availability: { open: it says available, closed: it says not available }.
+function claims(text: string): { open: boolean; closed: boolean } {
+  // Curly apostrophes become straight ones so "isn’t" is read like "isn't".
+  const plain = text.replace(/[’‘]/g, "'").toLowerCase().replace(NEGATED_OK, ' ');
+  let open = false;
+  let closed = NEGATIVE.test(plain);
+  for (const m of plain.matchAll(POSITIVE)) {
+    const before = plain.slice(Math.max(0, m.index! - 30), m.index!); // the few words before it
+    if (NEGATOR.test(before)) closed = true;
+    else open = true;
+  }
+  return { open, closed };
 }
 
 // Returns why the model's answer must not be shown, or null when it can be.
@@ -120,11 +138,9 @@ export function validateOutput(output: unknown, input: ExplainInput): string | n
   if (/\b\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)/i.test(t)) return 'explanation names a time in another format';
 
   // F2: it agrees with the checker's decision.
-  const plain = t.replace(NEGATED_OK, ' ');
-  const negative = NEGATIVE.test(plain);
-  const positive = /\bavailable\b/i.test(plain.replace(/\b(?:unavailable|not available|isn't available|is not available)\b/gi, ' '));
-  if (input.isAvailable && (negative || !positive)) return 'explanation does not agree with the decision (Available)';
-  if (!input.isAvailable && (positive || !negative)) return 'explanation does not agree with the decision (Unavailable)';
+  const { open, closed } = claims(t);
+  if (input.isAvailable && (closed || !open)) return 'explanation does not agree with the decision (Available)';
+  if (!input.isAvailable && (open || !closed)) return 'explanation does not agree with the decision (Unavailable)';
   return null;
 }
 

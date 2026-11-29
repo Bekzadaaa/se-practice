@@ -242,3 +242,29 @@ describe('F5: the explanation never changes the decision', () => {
     expect(fallbackExplanation({ isAvailable: true, reasonCode: 'available' })).toMatch(/^Available:/);
   });
 });
+
+describe('V1: negations the word list missed must not pass for an available request', () => {
+  const available = inputFor(request(660, 720), '11:00', '12:00');
+  const overlap = inputFor(request(630, 690), '10:30', '11:30');
+
+  test('V1 F2: curly apostrophes, "not currently", "no longer" and "will not be" are unavailable, not available', () => {
+    for (const text of [
+      'The room isn’t available.',
+      'The room is not currently available.',
+      'The room is no longer available.',
+      'The room will not be available.',
+    ]) {
+      expect(validateOutput({ explanation: text }, available)).not.toBe(null);
+    }
+  });
+
+  test('V1 F2: "free" next to an overlap does not make the answer agree with Unavailable', () => {
+    expect(validateOutput({ explanation: 'The room is free, but it overlaps a booking.' }, overlap)).not.toBe(null);
+  });
+
+  test('V1 F2: honest wording is still accepted', () => {
+    expect(validateOutput({ explanation: 'The room is available from 11:00 to 12:00 and is not blocked.' }, available)).toBe(null);
+    expect(validateOutput({ explanation: 'Unavailable: it overlaps an existing booking.' }, overlap)).toBe(null);
+    expect(validateOutput({ explanation: 'It is not available because it overlaps another booking.' }, overlap)).toBe(null);
+  });
+});
