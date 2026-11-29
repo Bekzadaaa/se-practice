@@ -39,3 +39,11 @@ button:hover { background: #2448c4; }
   .layout { grid-template-columns: 1fr; }
   .field-row { flex-direction: column; }
 }
+.explain-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.explain-controls select { width: auto; flex: 1; min-width: 180px; }
+.explain-box { margin-top: 12px; padding: 12px; border: 1px dashed #8a93a6; border-radius: 8px; background: #f8f9fc; }
+.explain-fallback { border-color: #c98a00; background: #fff8e6; }
+.explain-label { margin: 0 0 6px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #5b6478; }
+.explain-text { margin: 0; }
+.explain-error { margin: 12px 0 0; color: #a12b2b; font-weight: 600; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

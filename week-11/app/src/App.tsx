@@ -3,11 +3,13 @@ import RoomSelector from './components/RoomSelector';
 import BookingList from './components/BookingList';
 import AvailabilityForm from './components/AvailabilityForm';
 import ResultPanel from './components/ResultPanel';
+import ExplainPanel from './components/ExplainPanel';
 import { ROOMS } from './data/rooms';
 import { checkAvailability, DAY_END } from './utils/availability';
-import { canBook } from './booking';
-import { currentTimeString, toMinutes } from './utils/time';
+import { availabilityReason, canBook } from './booking';
+import { currentTimeString, formatTime, toMinutes } from './utils/time';
 import { AvailabilityResult } from './types';
+import type { ExplainInput } from './explain';
 
 export default function App() {
   const [roomId, setRoomId] = useState(ROOMS[0].id);
@@ -17,6 +19,9 @@ export default function App() {
   const [endOfDay, setEndOfDay] = useState(false);
   const [blocked, setBlocked] = useState(ROOMS[0].blocked);
   const [result, setResult] = useState<AvailabilityResult | null>(null);
+  // What the checker decided, kept for the Explain availability button. Set only in handleCheck.
+  const [explainContext, setExplainContext] = useState<ExplainInput | null>(null);
+  const [checkNumber, setCheckNumber] = useState(0);
 
   const room = useMemo(() => ROOMS.find((r) => r.id === roomId)!, [roomId]);
 
@@ -27,8 +32,12 @@ export default function App() {
     const e = endOfDay ? DAY_END : toMinutes(end);
     const n = toMinutes(now);
     // The decision comes from canBook (src/booking.ts); checkAvailability only explains it.
-    const available = canBook({ start: s, end: e, now: n, blocked, bookings: room.bookings });
+    const request = { start: s, end: e, now: n, blocked, bookings: room.bookings };
+    const available = canBook(request);
     setResult({ available, ...checkAvailability(roomToCheck, s, e, n) });
+    // The reason code also comes from booking.ts; the explanation feature only receives it.
+    setExplainContext({ roomLabel: room.name, start: formatTime(s), end: formatTime(e), isAvailable: available, reasonCode: availabilityReason(request) });
+    setCheckNumber((c) => c + 1);
   }
 
   // Any edit makes the last decision outdated, so it is cleared until the user checks again.
@@ -36,6 +45,7 @@ export default function App() {
     return (value: T) => {
       setter(value);
       setResult(null);
+      setExplainContext(null);
     };
   }
 
@@ -43,6 +53,7 @@ export default function App() {
     setRoomId(id);
     setBlocked(ROOMS.find((r) => r.id === id)!.blocked);
     setResult(null);
+    setExplainContext(null);
   }
 
   return (
@@ -70,6 +81,7 @@ export default function App() {
             onSubmit={handleCheck}
           />
           <ResultPanel result={result} />
+          {result && explainContext && <ExplainPanel key={checkNumber} context={explainContext} />}
         </div>
         <div className="column">
           <BookingList room={room} />
