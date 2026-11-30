@@ -18,7 +18,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | Assistant I reviewed with (tool) | Claude Code, read-only Plan sub-agent in a fresh context (no edit tools) |
 | Its exact model (with its version, or `not displayed`) | claude-sonnet-5-5 (the session log shows this model for the reviewer; a different model, opus, was requested for the sub-agent, but the log does not show it was served, so I record the same model as the builder) |
 | Starting point (`week-10` or `week-08`) | week-10 |
-| Baseline commit — the checkpoint of Part 0 | 4e8b380 |
+| Baseline commit — the checkpoint of Part 0 | bfaa4c0 |
 | Where I ran the tests (Bolt terminal / my computer / Codespace) | Claude Code cloud sandbox with a stand-in runner, because Vitest could not be installed there (no network). A real Vitest run on my computer is still to be done (§9) |
 | Vitest version (the `RUN  v…` line of a run) | not run: no real Vitest run yet (`package.json` asks for `^3.2.7`) |
 
@@ -41,7 +41,7 @@ Run each command in `week-11/app/` before any change. **Exists:** `yes` or `no`.
 
 > **Honest note on this output.** `vitest` cannot be installed in the cloud sandbox where this was prepared (no network), so this is **not** a Vitest run: it is the output of a small stand-in runner (first line: `SHIM RUN (not Vitest)`) that runs the same `*.test.ts` files with the same `test`/`expect` calls. It has no `RUN  v…` line. The real run must be pasted over it (see §9, checks R1-R3).
 
-The output of the baseline suite (23 tests, commit 4e8b380, before any change):
+The output of the baseline suite (23 tests, commit bfaa4c0, before any change):
 
 ```text
 SHIM RUN (not Vitest) — 1 test files
@@ -157,7 +157,7 @@ Act as a software engineer. Extend the existing Smart Campus checker with an opt
 The contract of README §3 (the reason codes, the input and output, F1–F5, the safety rules) was given with it.
 
 The assistant's answer: its description of each changed file. The chat text of the building step was not
-kept, so the assistant wrote this description afterwards from the diff of commit `f54cb57`, not as a copy of
+kept, so the assistant wrote this description afterwards from the diff of commit `4fbf2a9`, not as a copy of
 the original answer (the code itself is in that commit):
 
 ```text
@@ -310,7 +310,7 @@ would send it.
 
 > **Honest note on this output.** `vitest` cannot be installed in the cloud sandbox where this was prepared (no network), so this is **not** a Vitest run: it is the output of a small stand-in runner (first line: `SHIM RUN (not Vitest)`) that runs the same `*.test.ts` files with the same `test`/`expect` calls. It has no `RUN  v…` line. The real run must be pasted over it (see §9, checks R1-R3).
 
-The suite with `explain.test.ts` in place, before the review fixes (commit c622754, 45 tests):
+The suite with `explain.test.ts` in place, before the review fixes (commit aba218a, 45 tests):
 
 ```text
 SHIM RUN (not Vitest) — 2 test files
@@ -384,7 +384,7 @@ Where it ran, how you made sure it could not edit, and what you gave it (the dif
 The reviewer was a Claude Code sub-agent of the Plan (read-only) type, started in a fresh context, so it
 had read and shell tools but no edit or write tool. Its model, from the session log: claude-sonnet-5-5
 (the same as the builder; opus was requested, and the reviewer could not tell which model it was). I gave
-it one file with the diff `git diff 4e8b380 -- week-11/app`, the acceptance criteria (F1-F5 and AC1-AC6),
+it one file with the diff `git diff bfaa4c0 -- week-11/app`, the acceptance criteria (F1-F5 and AC1-AC6),
 `app/AGENTS.md` and the README, and the path of the repository to read the code and tests in context. After
 it finished, `git status` showed 0 changed files. Dependencies were not installed, so it could not run
 the suite and said so.
@@ -494,7 +494,7 @@ At least **three**; at least **two** `confirmed`. **Category:** `correctness`, `
 
 I numbered the reviewer's findings in its order (its 1 = V1, 2 = V2, 3 = V3, 4 = V4, 5 = V5), split its 6
 into V6 and V7, and its 7 and 8 became V8, V9 and V10. All checks below were run on the reviewed commit
-c622754 unless it says otherwise. The reviewer's line numbers (for example `explain.ts` lines 537-571) do
+aba218a unless it says otherwise. The reviewer's line numbers (for example `explain.ts` lines 537-571) do
 not exist: that file had 228 lines. I located the code by its content.
 
 | ID | Finding (short) | Category | Severity | File | How I verified it | Label | Found by |
@@ -507,8 +507,8 @@ not exist: that file had 228 lines. I located the code by its content.
 | V6 | After the adapter dropdown changes, the old explanation stays visible with its "(mock)" label | correctness | low | `app/src/components/ExplainPanel.tsx` | On the built page: Check, Explain, then switch to "Simulate API failure" without pressing the button: the box still says "Generated explanation (mock)…". The label is not wrong, but it describes a run with another adapter | confirmed | reviewer |
 | V7 | `aria-live` sits on a section that mounts together with its content, so a screen reader may not announce it | correctness | low | `app/src/components/ExplainPanel.tsx` | On the page, the `section[aria-live=polite]` is already present after "Check availability" and before "Explain availability" is pressed, so the text is added to an existing live region. Not as the reviewer describes | unsupported | reviewer |
 | V8 | `handleCheck` runs the rules three times (`canBook`, `checkAvailability`, `availabilityReason`) and keeps two parallel state values | maintainability | low | `app/src/App.tsx` | Read `handleCheck`: three calls to `evaluateBooking` through three functions, and `result` and `explainContext` set and cleared together. Cost is negligible (a handful of bookings) | confirmed | reviewer |
-| V9 | `node_modules` sits inside `week-11/app` and the checker fails B2 | maintainability | low | repository | `git ls-tree -r --name-only c622754` lists no path containing `node_modules` (0 of them) and `.gitignore` lists `node_modules`: nothing is committed. The folder the reviewer saw was an untracked stub in the sandbox, and B2 passes at HEAD | unsupported | reviewer |
-| V10 | The README names `npm run lint`, but `package.json` has no lint script, so the `eslint-disable` comment in `explain.ts` does nothing | maintainability | low | `app/package.json`, `app/src/explain.ts` | `grep -c '"lint"' package.json` gives 0 and `git grep eslint c622754` finds the comment on line 76 of `explain.ts`. The comment was removed in the V1 commit (an unrelated cleanup, noted in §8.1); the missing lint script is not fixed | confirmed | reviewer |
+| V9 | `node_modules` sits inside `week-11/app` and the checker fails B2 | maintainability | low | repository | `git ls-tree -r --name-only aba218a` lists no path containing `node_modules` (0 of them) and `.gitignore` lists `node_modules`: nothing is committed. The folder the reviewer saw was an untracked stub in the sandbox, and B2 passes at HEAD | unsupported | reviewer |
+| V10 | The README names `npm run lint`, but `package.json` has no lint script, so the `eslint-disable` comment in `explain.ts` does nothing | maintainability | low | `app/package.json`, `app/src/explain.ts` | `grep -c '"lint"' package.json` gives 0 and `git grep eslint aba218a` finds the comment on line 76 of `explain.ts`. The comment was removed in the V1 commit (an unrelated cleanup, noted in §8.1); the missing lint script is not fixed | confirmed | reviewer |
 
 ### 7.4 My own inspection, and the linter
 
@@ -760,7 +760,7 @@ index 5bb43fb..7e46b98 100644
 
 > **Honest note on this output.** `vitest` cannot be installed in the cloud sandbox where this was prepared (no network), so this is **not** a Vitest run: it is the output of a small stand-in runner (first line: `SHIM RUN (not Vitest)`) that runs the same `*.test.ts` files with the same `test`/`expect` calls. It has no `RUN  v…` line. The real run must be pasted over it (see §9, checks R1-R3).
 
-The full suite after both fixes: the 23 old booking tests and the feature tests together (commit 90ec9e4,
+The full suite after both fixes: the 23 old booking tests and the feature tests together (commit 42126e6,
 52 tests):
 
 ```text
