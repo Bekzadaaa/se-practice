@@ -1,0 +1,20 @@
+T1 11:30 60 False -> ('true', 'available', 'Room A-101 is available 11:30-12:30.')
+T2 10:30 60 False -> ('false', 'overlap', 'Overlaps the booking 10:00-11:00.')
+T3 11:30 60 True -> ('false', 'room_blocked', 'Room A-101 is blocked.')
+T4 11:30 0 False -> ('false', 'invalid_time', 'Enter a duration from 1 to 120 minutes.')
+T5 11:30 121 False -> ('false', 'too_long', 'A booking can last at most 120 minutes.')
+T6 08:00 30 False -> ('false', 'past_time', 'Choose a start time later than now.')
+T7 13:00 60 False -> ('true', 'available', 'Room A-101 is available 13:00-14:00.')
+T8 bookings before == after: True | 10:00–11:00 Booking B1 14:00–15:00 Booking B2
+--- DAST (own build, own browser)
+'abc' -> ('false', 'invalid_time', 'Enter a duration from 1 to 120 minutes.') | img elements: 0
+'-5' -> ('false', 'invalid_time', 'Enter a duration from 1 to 120 minutes.') | img elements: 0
+'<img src=x onerror=alert(1)>' -> ('false', 'invalid_time', 'Enter a duration from 1 to 120 minutes.') | img elements: 0
+'1.5' -> ('false', 'invalid_time', 'Enter a duration from 1 to 120 minutes.') | img elements: 0
+'' -> ('false', 'invalid_time', 'Enter a duration from 1 to 120 minutes.') | img elements: 0
+start '<img src=x onerror=alert(1)>' -> ('false', 'invalid_time', 'Enter the time as HH:MM, for example 11:30.')
+start '25:99' -> ('false', 'invalid_time', 'Enter the time as HH:MM, for example 11:30.')
+dialogs fired: [] | page errors: []
+innerHTML used in src: None
+narrow: Unavailable |  | reasonCode: overlap |  | Overlaps the booking 10:00-11:00. | horizontal scroll: False
+explain: GENERATED EXPLANATION (MOCK), NOT A BOOKING DECISION /  / A-101 Lecture Hall is available from 11:30 to 12:30; no booking rule is broken. | decision: Available
