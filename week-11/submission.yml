@@ -14,8 +14,8 @@ week: "11"
 
 student:
   name: "Sultan Bekzada"
-  student_id:          # as in KBTU records, e.g. 00X000000
-  github:              # your GitHub username, the one that owns the repo
+  student_id: 24B032035
+  github: Bekzadaaa
 
 assistant:
   tool: Claude Code  # the assistant that built the feature: Bolt.new, Claude Code, Cursor, ...
