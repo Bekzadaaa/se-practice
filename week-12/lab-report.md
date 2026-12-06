@@ -1,7 +1,7 @@
 # Week 12 — Lab report
 
 **Name:** Sultan Bekzada
-**Group:** (fill in your group)
+**Group:** Monday 16:00-19:00
 **Date:** 2026-12-06
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
