@@ -1,0 +1,61 @@
+# sis-05/submission.yml — your declaration for this SIS.
+#
+# Facts only. Every explanation goes in report.md; nothing here repeats prose.
+# Fill every value. Check it before you push:
+#
+#     python tests/validate_submission.py
+#
+# The validator checks shape, never quality. A green run is the floor, not the grade.
+# If you cannot run Python, fill the file by hand against the comments — a malformed
+# file costs you nothing if the content is there.
+
+schema: 1
+assignment: "sis-05"            # do not edit
+
+student:
+  name: "Sultan Bekzada"
+  student_id: "24B032035"
+  group: "Monday 16:00-19:00"
+  github: "Bekzadaaa"
+
+assistant:
+  tool: "Claude"
+  model: "Claude Sonnet 5.5"
+
+project:
+  name: "Expense Tracker CLI"
+  language: "python"
+  origin: other
+  baseline_commit: "b8097bd"
+
+counts:
+  findings: 9
+  risks: 6
+  risks_confirmed: 4
+  exchanges: 3
+
+decision:
+  pattern: not-warranted
+  level: 0
+  top_two: [R2, R1]
+  mitigated: [R2, R1]
+  release: conditional
+
+checker:
+  pass: 23
+  fail: 0
+  error: 0
+  commit: "3d3ab48"
+  known_fails: []
+
+review_findings:
+  - "R1: tracker.py total() and split_equally() use floats; test_R1 failed before the fix - confirmed"
+  - "R2: tracker.py make_expense() accepted -50, nan, inf and category gambling; test_R2 failed before the fix - confirmed"
+  - "5.2 #9: no lockfile as a dependency risk was unsupported - tracker.py, storage.py and cli.py import only the standard library"
+
+honesty:
+  baseline_unchanged: yes
+  review_was_read_only: yes
+  runs_unedited: yes
+  no_secrets_or_personal_data: yes
+  ai_usage_disclosed: yes
