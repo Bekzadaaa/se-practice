@@ -1,0 +1,20 @@
+T1                 start=11:30  dur='60'                           -> True | available | Room A-101 is available 11:30-12:30. 
+T2                 start=10:30  dur='60'                           -> False | overlap | Overlaps the booking 10:00-11:00. 
+T3                 start=11:30  dur='60'                           -> False | room_blocked | Room A-101 is blocked. 
+T4                 start=11:30  dur='0'                            -> False | invalid_time | Enter a duration from 1 to 120 minutes. 
+T5                 start=11:30  dur='121'                          -> False | too_long | A booking can last at most 120 minutes. 
+T6                 start=08:00  dur='30'                           -> False | past_time | Choose a start time later than now. 
+T7                 start=13:00  dur='60'                           -> True | available | Room A-101 is available 13:00-14:00. 
+X1 abc             start=11:30  dur='abc'                          -> False | invalid_time | Enter a duration from 1 to 120 minutes. 
+X2 -5              start=11:30  dur='-5'                           -> False | invalid_time | Enter a duration from 1 to 120 minutes. 
+X3 img             start=11:30  dur='<img src=x onerror=alert(1)>' -> False | invalid_time | Enter a duration from 1 to 120 minutes. 
+X4 1.5             start=11:30  dur='1.5'                          -> False | invalid_time | Enter a duration from 1 to 120 minutes. 
+X5 empty           start=11:30  dur=''                             -> False | invalid_time | Enter a duration from 1 to 120 minutes. 
+X6 start 25:99     start=25:99  dur='60'                           -> False | invalid_time | Enter the time as HH:MM, for example 11:30. 
+X7 23:30+60        start=23:30  dur='60'                           -> False | invalid_time | The booking would end after 24:00. Choose an earlier start or a shorter duration. 
+X8 touch B1 end    start=11:00  dur='60'                           -> True | available | Room A-101 is available 11:00-12:00. 
+X9 15:00           start=15:00  dur='30'                           -> True | available | Room A-101 is available 15:00-15:30. 
+X10 120            start=11:30  dur='120'                          -> True | available | Room A-101 is available 11:30-13:30. 
+X11 1e3            start=11:30  dur='1e3'                          -> False | invalid_time | Enter a duration from 1 to 120 minutes. 
+X12 08:00 blocked  start=08:00  dur='30'                           -> False | past_time | Choose a start time later than now. 
+bookings sheet identical across all 19 runs: [['id', 'start', 'end', 'startMin', 'endMin'], ['B1', '10:00', '11:00', 600, 660], ['B2', '14:00', '15:00', 840, 900]]
