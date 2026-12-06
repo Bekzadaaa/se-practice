@@ -151,14 +151,22 @@ How each build will **show** the criterion: the field, the message, the rule.
 
 | Part | File in `app/` (and function) | What it does |
 | --- | --- | --- |
-| Validation | | |
-| Availability calculation | | |
-| UI display | | |
+| Validation | `app/src/validation.ts`, `validateInputs` (with `parseClock`, `parseDuration`) | Reads the typed start, duration and now; anything that is not HH:MM or not a whole number of minutes, and a duration of 0 or less, becomes `invalid_time` with a message that says what to type. It knows nothing about bookings. |
+| Availability calculation | `app/src/checker.ts`, `checkRequest`; the rules stay in `app/src/booking.ts`, `evaluateBooking` and `availabilityReason` | Joins validation and the rules into `isAvailable`, `reasonCode` and `message`. It writes no rule of its own and only reads the bookings. |
+| UI display | `app/src/components/ResultPanel.tsx` and `AvailabilityForm.tsx`, wired in `app/src/App.tsx` | The form collects start, duration, blocked and now; the panel shows the decision, the code and the message as plain text. |
 
 ### 4.2 How to run it
 
 ```text
-(paste here)
+cd week-12/app
+npm install
+npm run dev          # open the page, usually http://localhost:5173
+npx vitest run       # 71 tests: the 52 of Week 11 plus 19 new in src/checker.test.ts (T1-T8, SC1-SC6, validation)
+
+Not run for real in the sandbox this was built in (no network, so no npm install): the page was bundled with esbuild and driven with
+Playwright, and the tests ran with a stand-in runner (first line "SHIM RUN (not Vitest)"):
+Tests  71 passed (71)
+Stand-in run, commit 9a5b41d: Tests 71 passed (71). The real "npx vitest run" output has still to be pasted here.
 ```
 
 ### 4.3 The implementation prompt and the answer
@@ -167,14 +175,32 @@ What you sent, exactly (the deck's prompt with `[environment]` replaced, and the
 it):
 
 ```text
-(paste here)
+Act as a software engineering assistant. Implement the Smart Campus availability contract in my Claude Code cloud sandbox (React + TypeScript, Vite, Vitest; the Week 11 project in week-12/app). Keep all six acceptance criteria unchanged. Use fictional data only. Separate deterministic booking rules from presentation. Explain limitations and provide tests. Do not invent successful test results.
+
+(The contract of README section 3 was given with it.)
 ```
 
 The assistant's answer, pasted unedited (its description of each changed file is enough if the code
 is long):
 
 ```text
-(paste here)
+validation.ts (new)   validateInputs(raw): start and now must be HH:MM (00:00-23:59); the duration must be a whole number
+                      (digits only, optional minus sign); 0 or less is invalid. Every problem is invalid_time with the message
+                      "Enter a duration from 1 to 120 minutes." or "Enter the time as HH:MM, for example 11:30.".
+checker.ts (new)      checkRequest(input) -> { isAvailable, reasonCode, message, request }. It validates, builds end = start + duration,
+                      asks booking.ts for the reason code, and words the message (overlap names the booking). It never writes to the
+                      bookings it receives.
+booking.ts            NOT changed. The rules and their order (invalid_time, past_time, too_long, room_blocked, overlap) were already
+                      the contract's; start <= now is past_time; touching is not overlap.
+data/rooms.ts         Room A-101 now holds the contract's fixed data: B1 10:00-11:00 and B2 14:00-15:00 (before: 08:30-10:00 and 13:00-14:30).
+AvailabilityForm.tsx  Start + duration (text inputs, so that "abc" can be typed and rejected) instead of start + end; no end-of-day box.
+ResultPanel.tsx       Shows Available / Unavailable, "reasonCode: <code>" and the message, as text (React escapes it).
+App.tsx               Calls checkRequest; the clock defaults to the contract's 09:00; the Week 11 explanation panel only gets what the
+                      checker decided and is hidden when the request could not be read.
+index.css             Narrow-screen padding and the reason-code and message lines.
+checker.test.ts (new) 19 tests: T1-T8 by their IDs, the boundaries of SC1-SC4, hostile input for SC6, and validation on its own.
+Limitations: the page keeps the Week 11 rooms; a real clock is not used (now is an input); the explanation is still a mock.
+No test result is claimed here: the numbers are in sections 4.2 and 6.
 ```
 
 ### 4.4 Every changed file, decided
@@ -183,13 +209,22 @@ is long):
 
 | File | What the assistant changed | Decision | Why |
 | --- | --- | --- | --- |
-| | | | |
-| | | | |
+| `app/src/validation.ts` (new) | input parsing and the invalid_time messages | accept | Pure, no bookings; the hostile inputs of section 8 all end in `invalid_time` |
+| `app/src/checker.ts` (new) | composes validation and the rules into the contract output | accept | Contains no rule of its own; the rules are `evaluateBooking` from Week 11 |
+| `app/src/booking.ts` | nothing | accept (unchanged) | A change to a booking rule that is not in README 3.3 would be a reject; the 23 Week 8 tests and the F1 tests still pass |
+| `app/src/data/rooms.ts` | A-101 bookings replaced by B1 and B2 | accept | It is the fixed data of README 3.1, data not a rule |
+| `app/src/components/AvailabilityForm.tsx` | start + duration instead of start + end | modify | Text inputs on purpose (the checker validates, SC6); `noValidate` so the browser does not decide |
+| `app/src/components/ResultPanel.tsx` | shows isAvailable, reasonCode and message | accept | Plain text, no `innerHTML` |
+| `app/src/App.tsx` | calls `checkRequest`, default clock 09:00 | accept | The Explain panel only reads the decision, as in Week 11 |
+| `app/src/index.css` | narrow-screen padding, two small styles | accept | Styling only |
+| `app/src/checker.test.ts` (new) | 19 tests | accept | T1-T8 carry their IDs in the titles; a mutation of `>` and `<` in booking.ts made them fail (checked) |
 
 ### 4.5 Desktop and narrow screens
 
 <!-- What evidence/code-desktop.png and evidence/code-narrow.png show, and anything you changed so the
      page works at phone width. Write below this line -->
+
+`evidence/code-desktop.png` shows the page at 1000 px after T1 (11:30, 60 min): Available, `reasonCode: available`, "Room A-101 is available 11:30-12:30.", with B1 and B2 listed next to the form. `evidence/code-narrow.png` shows 390 px (a phone) after T2 (10:30, 60 min): one column, the fields stacked, Unavailable, `overlap`, "Overlaps the booking 10:00-11:00.". Nothing scrolls sideways (checked: `scrollWidth` is not larger than `clientWidth`). The only change for phone width was a smaller page padding; the Week 11 media query already stacked the columns and the fields.
 
 ---
 
@@ -199,22 +234,66 @@ is long):
 
 | | |
 | --- | --- |
-| Builder | |
-| Plan (must be a free one: say so) | |
-| Built-in AI used (`no`, or `yes` and for what) | |
-| Export (what is in `lowcode/`) | |
+| Builder | Google Sheets (a sheet with formulas, no script) |
+| Plan (must be a free one: say so) | free (a personal Google account). I have not yet confirmed this in my own account: the file was prepared outside Google Sheets |
+| Built-in AI used (`no`, or `yes` and for what) | no (Gemini in Sheets was not used). The .xlsx was generated by Claude Code, see AI_USAGE.md |
+| Export (what is in `lowcode/`) | `lowcode/smart-campus-checker.xlsx` (the sheet), `lowcode/formulas.md` (every formula), `lowcode/README.md` |
 
 ### 5.2 The configuration
 
 | | |
 | --- | --- |
-| Start-time control | |
-| Duration control | |
-| Room-status control | |
-| Current-time control | |
-| Bookings data (where B1 and B2 live) | |
-| Availability workflow (the rules, in order) | |
-| Expressions or scripts (paste each one) | |
+| Start-time control | `Check!B3`, a plain-text cell (HH:MM typed as text) |
+| Duration control | `Check!B4`, a plain-text cell |
+| Room-status control | `Check!B5`, drop-down yes / no (data validation) |
+| Current-time control | `Check!B6`, plain text, 09:00 |
+| Bookings data (where B1 and B2 live) | sheet `Bookings`: B1 10:00-11:00 in row 2, B2 14:00-15:00 in row 3; `D` and `E` turn the times into minutes |
+| Availability workflow (the rules, in order) | helper cells `B14:B18` (startMin, nowMin, durNum, endMin, overlapCount), then `B10` reasonCode as one nested IF in the order invalid_time, past_time, too_long, room_blocked, overlap, available; `B9` and `B11` read `B10` |
+| Expressions or scripts (paste each one) | `B9`: `=B10="available"`. The other seven are pasted below the table (and in `lowcode/formulas.md`) |
+
+The formulas, as typed in the sheet:
+
+`Check!B14` (startMin)
+
+```text
+=IFERROR(IF(AND(LEN(B3)=5,MID(B3,3,1)=":",ISERROR(FIND("-",B3)),ISERROR(FIND("+",B3)),VALUE(LEFT(B3,2))<24,VALUE(RIGHT(B3,2))<60),VALUE(LEFT(B3,2))*60+VALUE(RIGHT(B3,2)),""),"")
+```
+
+`Check!B15` (nowMin)
+
+```text
+=IFERROR(IF(AND(LEN(B6)=5,MID(B6,3,1)=":",ISERROR(FIND("-",B6)),ISERROR(FIND("+",B6)),VALUE(LEFT(B6,2))<24,VALUE(RIGHT(B6,2))<60),VALUE(LEFT(B6,2))*60+VALUE(RIGHT(B6,2)),""),"")
+```
+
+`Check!B16` (durNum)
+
+```text
+=IFERROR(IF(ISNUMBER(B4),B4,IF(ISERROR(FIND("e",LOWER(B4))),VALUE(TRIM(B4)),"")),"")
+```
+
+`Check!B17` (endMin)
+
+```text
+=IF(OR(B14="",B16=""),"",B14+B16)
+```
+
+`Check!B18` (overlapCount)
+
+```text
+=IF(B17="","",SUMPRODUCT((B14<Bookings!$E$2:$E$3)*(B17>Bookings!$D$2:$D$3)))
+```
+
+`Check!B10` (reasonCode)
+
+```text
+=IF(OR(B14="",B15="",B16=""),"invalid_time",IF(OR(B16<>INT(B16),B16<=0,B17>1440),"invalid_time",IF(B14<=B15,"past_time",IF(B16>120,"too_long",IF(B5="yes","room_blocked",IF(B18>0,"overlap","available"))))))
+```
+
+`Check!B11` (message)
+
+```text
+=IF(B10="available","Room A-101 is available "&TEXT(INT(B14/60),"00")&":"&TEXT(MOD(B14,60),"00")&"-"&TEXT(INT(B17/60),"00")&":"&TEXT(MOD(B17,60),"00")&".",IF(B10="past_time","Choose a start time later than now.",IF(B10="too_long","A booking can last at most 120 minutes.",IF(B10="room_blocked","Room A-101 is blocked.",IF(B10="overlap","Overlaps the booking "&IF(AND(B14<Bookings!$E$2,B17>Bookings!$D$2),Bookings!$B$2&"-"&Bookings!$C$2,Bookings!$B$3&"-"&Bookings!$C$3)&".",IF(OR(B14="",B15=""),"Enter the time as HH:MM, for example 11:30.",IF(B16="","Enter a duration from 1 to 120 minutes.",IF(OR(B16<>INT(B16),B16<=0),"Enter a duration from 1 to 120 minutes.","The booking would end after 24:00. Choose an earlier start or a shorter duration.")))))))))
+```
 
 ### 5.3 What the builder cannot implement
 
@@ -223,11 +302,20 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | Requirement | What I did instead |
 | --- | --- |
-| | |
+| Tests that run on every change (the deck asks for tests) | none: a sheet has no test runner. I run T1-T8 by hand and write the result in section 6 |
+| Rules apart from the display | `B10` is the rule and `B9`-`B11` the display, but all sit on one sheet; there are no files to point at, only cells |
+| Readable review of a change | the .xlsx is a binary file in git, so a changed formula does not show in a diff; Google's version history has to be used instead |
 
 ### 5.4 Incomplete, mocked or simulated
 
 <!-- Name every part of the low-code build that is not real. "None" only if true. Write below this line -->
+
+Nearly everything about the builder itself is not real yet:
+
+- The sheet was **not built in Google Sheets**. Claude Code generated it as an `.xlsx` file (with openpyxl) and evaluated the formulas in **LibreOffice Calc 24.2, headless**. LibreOffice is not the builder, and Google Sheets may differ on a formula.
+- `evidence/lowcode-libreoffice-T1.png` and `-T2.png` are LibreOffice renderings, **not** Google Sheets screenshots.
+- The free-plan facts, the sharing settings and the version history of section 8 and 7.3 were not looked at in a real account.
+- The verdicts of the low-code side in section 6 are therefore `NOT RUN`, not `PASS`. The LibreOffice results are written next to them as a pre-check.
 
 ---
 
@@ -238,14 +326,14 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | 11:30, 60 min | Available · `available` | | | | |
-| T2 | 10:30, 60 min | Unavailable · `overlap` | | | | |
-| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | | | | |
-| T4 | 11:30, 0 min | validation error · `invalid_time` | | | | |
-| T5 | 11:30, 121 min | validation error · `too_long` | | | | |
-| T6 | 08:00, 30 min | validation error · `past_time` | | | | |
-| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | | | | |
-| T8 | run T1-T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | | | | |
+| T1 | 11:30, 60 min | Available · `available` | Available, available, "Room A-101 is available 11:30-12:30." | PASS | Pre-check in LibreOffice Calc: TRUE, available. Not run in Google Sheets | NOT RUN |
+| T2 | 10:30, 60 min | Unavailable · `overlap` | Unavailable, overlap, "Overlaps the booking 10:00-11:00." | PASS | Pre-check in LibreOffice Calc: FALSE, overlap. Not run in Google Sheets | NOT RUN |
+| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | Unavailable, room_blocked, "Room A-101 is blocked." | PASS | Pre-check in LibreOffice Calc: FALSE, room_blocked. Not run in Google Sheets | NOT RUN |
+| T4 | 11:30, 0 min | validation error · `invalid_time` | Unavailable, invalid_time, "Enter a duration from 1 to 120 minutes." | PASS | Pre-check in LibreOffice Calc: FALSE, invalid_time. Not run in Google Sheets | NOT RUN |
+| T5 | 11:30, 121 min | validation error · `too_long` | Unavailable, too_long, "A booking can last at most 120 minutes." | PASS | Pre-check in LibreOffice Calc: FALSE, too_long. Not run in Google Sheets | NOT RUN |
+| T6 | 08:00, 30 min | validation error · `past_time` | Unavailable, past_time, "Choose a start time later than now." | PASS | Pre-check in LibreOffice Calc: FALSE, past_time. Not run in Google Sheets | NOT RUN |
+| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | Available, available, "Room A-101 is available 13:00-14:00." | PASS | Pre-check in LibreOffice Calc: TRUE, available. Not run in Google Sheets | NOT RUN |
+| T8 | run T1-T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | after T1-T7 the page still lists exactly 10:00-11:00 B1 and 14:00-15:00 B2; the unit test compares the bookings as JSON before and after: unchanged | PASS | Pre-check in LibreOffice Calc: the Bookings sheet was identical in all 19 runs (formulas only read it). Not run in Google Sheets | NOT RUN |
 
 ---
 
@@ -257,25 +345,25 @@ Whole minutes, timed as you went.
 
 | Phase | Code-based | Low-code |
 | --- | --- | --- |
-| Setup | | |
-| Implementation | | |
-| Debugging | | |
-| Testing | | |
+| Setup | not timed | not timed |
+| Implementation | not timed | not timed |
+| Debugging | not timed | not timed |
+| Testing | not timed | not timed |
 
 ### 7.2 Results
 
 | | Code-based | Low-code |
 | --- | --- | --- |
-| Acceptance tests passed (`N/8`, as in §6) | | |
-| Unresolved defects (a number) | | |
+| Acceptance tests passed (`N/8`, as in §6) | 8/8 | 0/8 in Google Sheets (not run); 8/8 in the LibreOffice pre-check |
+| Unresolved defects (a number) | 0 | 0 known (pre-check only) |
 
 ### 7.3 Review, export and version control
 
 | | Code-based | Low-code |
 | --- | --- | --- |
-| How a change is reviewed | | |
-| How it is exported | | |
-| How it is version-controlled | | |
+| How a change is reviewed | a git diff and the pull request; 71 tests and the T1-T8 cases catch a changed rule | Google Sheets version history (who changed which cell); the .xlsx kept here is a binary file, so a diff shows nothing |
+| How it is exported | it is the repository: `week-12/app` builds with `npm run build` | File > Download > .xlsx (the file in `lowcode/`); the formulas also written out in `formulas.md` |
+| How it is version-controlled | git: one commit per step of this lab | the xlsx is committed as a blob; inside Google Sheets only its own version history |
 
 ### 7.4 Measured or impression
 
@@ -283,8 +371,10 @@ Whole minutes, timed as you went.
 
 | Statement | Kind |
 | --- | --- |
-| | |
-| | |
+| The code build has 71 automated tests (52 + 19) and 8 of them carry the IDs T1-T8; the sheet has 0 automated tests and its 19 cases were run by a script that edited the inputs and recalculated it in LibreOffice | measured |
+| The first version of the sheet had one closing parenthesis too many in the message formula: every message showed `#VALUE!` while the codes were right, and the first LibreOffice run showed it (the code build's first run of its 19 tests passed) | measured |
+| I did not time any phase, so I cannot say which build was faster; the setup and implementation minutes are not measured | measured |
+| The reasonCode formula (one nested IF, 21 parentheses in the message formula) is harder for me to read than `availabilityReason` in booking.ts | impression |
 
 ---
 
@@ -294,14 +384,14 @@ Whole minutes, timed as you went.
 
 | Area | What I inspected or tried | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- | --- |
-| Input validation and output handling | | | | |
-| Permissions and public sharing | | | | |
-| Secrets | | | | |
-| Connector access | | | | |
-| Dependency and platform updates (SCA) | | | | |
-| Safe manual runtime checks (DAST) | | | | |
+| Input validation and output handling | typed `abc`, `-5`, `1.5`, an empty duration and `<img src=x onerror=alert(1)>` as the duration, the img payload and `25:99` as the start, in the running page (Playwright, own browser); the same inputs in the sheet through LibreOffice. Searched `src/` for `innerHTML`, `eval`, `dangerouslySetInnerHTML` | ok | n/a | Code: every one gave `invalid_time` with a fixed message, no dialog opened, 0 `img` elements in the result, no `innerHTML` in `src/` (`evidence` of the run: the DAST lines of the UI run). Low-code: the same inputs gave `invalid_time` in LibreOffice, but how Google Sheets shows the cell is not checked yet |
+| Permissions and public sharing | who can open or edit each build | n/a | n/a | Code: it runs on my computer and nothing is hosted or shared, so nobody can open it. Low-code: no Google account was used; once it is imported its sharing must be `Restricted`, and "anyone with the link" would be an issue. To be checked |
+| Secrets | searched `app/` for `.env`, keys, tokens, `VITE_` variables, `process.env`; opened the .xlsx formulas | ok | ok | Code: no key anywhere (check A2 passes), the Week 11 explanation feature is a mock. Low-code: the file holds formulas only, no script, no key; the screenshots show no secret |
+| Connector access | searched for network calls (`fetch`, `XMLHttpRequest`); looked for connectors in the sheet | ok | ok | Code: none, no network call in `src/`. Low-code: no connector, import range, add-on or Apps Script in the file; the only data is the `Bookings` sheet |
+| Dependency and platform updates (SCA) | `npm audit` on the code build; who patches the builder | n/a | n/a | Code: `npm audit` was not run, the sandbox had no network; dependencies are react, react-dom, vite, vitest, typescript and two type packages, and I have to run `npm audit` myself. Low-code: Google patches Google Sheets; the file has no add-ons for me to update |
+| Safe manual runtime checks (DAST) | the hostile inputs above, typed into my own running builds only | ok | n/a | Code: see the first row, 7 hostile inputs, no alert fired, no page error. Low-code: 5 of them evaluated in LibreOffice only; to be repeated in Google Sheets |
 
-**Only my own builds and my own account were tested:** yes / no
+**Only my own builds and my own account were tested:** yes
 
 ---
 
