@@ -9,8 +9,9 @@ export const ROOMS: Room[] = [
     capacity: 120,
     blocked: false,
     bookings: [
-      { id: 'a1', title: 'Intro to Algorithms', start: 510, end: 600 },
-      { id: 'a2', title: 'Physics Seminar', start: 780, end: 870 },
+      // The fixed data of the Week 12 contract (README 3.1): B1 10:00-11:00 and B2 14:00-15:00.
+      { id: 'B1', title: 'Booking B1', start: 600, end: 660 },
+      { id: 'B2', title: 'Booking B2', start: 840, end: 900 },
     ],
   },
   {

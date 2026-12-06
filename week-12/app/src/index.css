@@ -36,6 +36,7 @@ button:hover { background: #2448c4; }
 .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
 .badge-blocked { background: #fde2e2; color: #a12b2b; }
 @media (max-width: 720px) {
+  .app { padding: 16px 12px 32px; }
   .layout { grid-template-columns: 1fr; }
   .field-row { flex-direction: column; }
 }
@@ -47,3 +48,6 @@ button:hover { background: #2448c4; }
 .explain-text { margin: 0; }
 .explain-error { margin: 12px 0 0; color: #a12b2b; font-weight: 600; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.reason-code { margin: 4px 0 0; font-size: 0.9rem; color: #5b6478; }
+.reason-code code { font-weight: 700; color: #1f2430; }
+.message { margin: 8px 0 0; }

@@ -5,20 +5,20 @@ import AvailabilityForm from './components/AvailabilityForm';
 import ResultPanel from './components/ResultPanel';
 import ExplainPanel from './components/ExplainPanel';
 import { ROOMS } from './data/rooms';
-import { checkAvailability, DAY_END } from './utils/availability';
-import { availabilityReason, canBook } from './booking';
-import { currentTimeString, formatTime, toMinutes } from './utils/time';
-import { AvailabilityResult } from './types';
+import { checkRequest, type CheckOutput } from './checker';
+import { formatTime } from './utils/time';
 import type { ExplainInput } from './explain';
+
+// The campus clock of the contract (README 3.1): 09:00, an input on the page, not the real clock.
+const DEFAULT_NOW = '09:00';
 
 export default function App() {
   const [roomId, setRoomId] = useState(ROOMS[0].id);
-  const [now, setNow] = useState(currentTimeString());
+  const [now, setNow] = useState(DEFAULT_NOW);
   const [start, setStart] = useState('');
-  const [end, setEnd] = useState('');
-  const [endOfDay, setEndOfDay] = useState(false);
+  const [durationMinutes, setDurationMinutes] = useState('');
   const [blocked, setBlocked] = useState(ROOMS[0].blocked);
-  const [result, setResult] = useState<AvailabilityResult | null>(null);
+  const [result, setResult] = useState<CheckOutput | null>(null);
   // What the checker decided, kept for the Explain availability button. Set only in handleCheck.
   const [explainContext, setExplainContext] = useState<ExplainInput | null>(null);
   const [checkNumber, setCheckNumber] = useState(0);
@@ -26,17 +26,12 @@ export default function App() {
   const room = useMemo(() => ROOMS.find((r) => r.id === roomId)!, [roomId]);
 
   function handleCheck() {
-    // The sample data is never modified: the blocked flag is applied to a copy of the room.
-    const roomToCheck = { ...room, blocked };
-    const s = toMinutes(start);
-    const e = endOfDay ? DAY_END : toMinutes(end);
-    const n = toMinutes(now);
-    // The decision comes from canBook (src/booking.ts); checkAvailability only explains it.
-    const request = { start: s, end: e, now: n, blocked, bookings: room.bookings };
-    const available = canBook(request);
-    setResult({ available, ...checkAvailability(roomToCheck, s, e, n) });
-    // The reason code also comes from booking.ts; the explanation feature only receives it.
-    setExplainContext({ roomLabel: room.name, start: formatTime(s), end: formatTime(e), isAvailable: available, reasonCode: availabilityReason(request) });
+    // The decision comes from checkRequest (src/checker.ts, rules in src/booking.ts). The bookings are only read.
+    const output = checkRequest({ start, durationMinutes, now, roomBlocked: blocked, bookings: room.bookings, roomCode: room.name.split(' ')[0] });
+    setResult(output);
+    // The explanation feature (Week 11) only receives what the checker decided, and only for a request it can describe.
+    const r = output.request;
+    setExplainContext(r && r.end <= 1440 ? { roomLabel: room.name, start: formatTime(r.start), end: formatTime(r.end), isAvailable: output.isAvailable, reasonCode: output.reasonCode } : null);
     setCheckNumber((c) => c + 1);
   }
 
@@ -70,18 +65,16 @@ export default function App() {
           <AvailabilityForm
             now={now}
             start={start}
-            end={end}
+            durationMinutes={durationMinutes}
             blocked={blocked}
-            endOfDay={endOfDay}
-            onEndOfDayChange={edited(setEndOfDay)}
             onBlockedChange={edited(setBlocked)}
             onNowChange={edited(setNow)}
             onStartChange={edited(setStart)}
-            onEndChange={edited(setEnd)}
+            onDurationChange={edited(setDurationMinutes)}
             onSubmit={handleCheck}
           />
           <ResultPanel result={result} />
-          {result && explainContext && <ExplainPanel key={checkNumber} context={explainContext} />}
+          {explainContext && <ExplainPanel key={checkNumber} context={explainContext} />}
         </div>
         <div className="column">
           <BookingList room={room} />
