@@ -14,7 +14,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | | |
 | --- | --- |
 | Starting point (`week-11`, `week-10`, `week-08` or `new`) | week-11 |
-| Baseline commit — Part 1, step 5 | 5e222d5 |
+| Baseline commit — Part 1, step 5 | 39429db |
 | Code-based stack (language, framework, test runner) | TypeScript, React 18 + Vite, Vitest (the Week 11 project) |
 | Low-code builder | Google Sheets (free plan, a sheet with formulas) - chosen by the assistant for me; I confirm it when I import the file |
 | Assistant (tool) | Claude Code (cloud session) |
@@ -29,7 +29,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Current version (commit hash) | 5e222d5 (branch week-12, commit "baseline frozen") |
+| Current version (commit hash) | 39429db (branch week-12, commit "baseline frozen") |
 | The availability function (file and name) | `app/src/booking.ts`, `canBook` (`availabilityReason` gives the reason code; the rules are in `evaluateBooking`) |
 | The booking data the page holds now | Room A-101: Intro to Algorithms 08:30-10:00 and Physics Seminar 13:00-14:30; three other rooms (B-204 two bookings, C-301 blocked with one, D-105 none); the page takes a start and an END, the current time defaults to the real clock |
 | The behaviour I expect, in one sentence | A request is available only if it starts after now, ends within the day, lasts at most 2 hours, the room is not blocked and it overlaps no booking. |
@@ -41,7 +41,7 @@ The command you ran and its **real** output, before any change. A project with n
 
 Honest note: `vitest` cannot be installed in the sandbox this was prepared in (no network), so the output below is NOT a Vitest run. It comes from a stand-in runner (first line `SHIM RUN (not Vitest)`) that runs the same `*.test.ts` files with the same calls. The command to run for real is `npx vitest run` in `week-12/app/`; the real output has to replace this block.
 
-Command: stand-in runner on `week-12/app` at commit 5e222d5
+Command: stand-in runner on `week-12/app` at commit 39429db
 
 ```text
 SHIM RUN (not Vitest) — 2 test files
@@ -105,7 +105,7 @@ SHIM RUN (not Vitest) — 2 test files
 
 <!-- What evidence/baseline.png shows. Write below this line -->
 
-`evidence/baseline.png` is the page as it was at commit 5e222d5, before any change: room A-101, current time 09:00, start 11:30, end 12:30, after "Check availability". The decision is **Available**. The page asks for a start and an end, which is why Part 3 has to change the form to a start and a duration.
+`evidence/baseline.png` is the page as it was at commit 39429db, before any change: room A-101, current time 09:00, start 11:30, end 12:30, after "Check availability". The decision is **Available**. The page asks for a start and an end, which is why Part 3 has to change the form to a start and a duration.
 
 ---
 
@@ -166,7 +166,7 @@ npx vitest run       # 71 tests: the 52 of Week 11 plus 19 new in src/checker.te
 Not run for real in the sandbox this was built in (no network, so no npm install): the page was bundled with esbuild and driven with
 Playwright, and the tests ran with a stand-in runner (first line "SHIM RUN (not Vitest)"):
 Tests  71 passed (71)
-Stand-in run, commit 9a5b41d: Tests 71 passed (71). The real "npx vitest run" output has still to be pasted here.
+Stand-in run, commit 63128bc: Tests 71 passed (71). The real "npx vitest run" output has still to be pasted here.
 ```
 
 ### 4.3 The implementation prompt and the answer
