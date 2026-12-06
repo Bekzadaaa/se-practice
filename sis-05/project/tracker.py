@@ -1,10 +1,19 @@
 """Core expense logic: no input/output here."""
+import math
 
 CATEGORIES = ["food", "transport", "fun", "other"]
 
 
 def make_expense(payer, amount, category, note=""):
-    return {"payer": payer, "amount": amount, "category": category, "note": note}
+    if not isinstance(payer, str) or not payer.strip():
+        raise ValueError("payer must not be empty")
+    if isinstance(amount, bool) or not isinstance(amount, (int, float)):
+        raise ValueError("amount must be a number")
+    if not math.isfinite(amount) or amount <= 0:
+        raise ValueError("amount must be a finite number greater than 0")
+    if category not in CATEGORIES:
+        raise ValueError("category must be one of: " + ", ".join(CATEGORIES))
+    return {"payer": payer.strip(), "amount": amount, "category": category, "note": note}
 
 
 def total(expenses):

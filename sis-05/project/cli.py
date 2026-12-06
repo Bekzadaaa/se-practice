@@ -1,5 +1,6 @@
 """Command-line interface: python cli.py <command> ..."""
 import argparse
+import sys
 
 import storage
 import tracker
@@ -27,8 +28,13 @@ def build_parser():
 def main(argv=None):
     args = build_parser().parse_args(argv)
     if args.command == "add":
+        try:
+            expense = tracker.make_expense(args.payer, args.amount, args.category, args.note)
+        except ValueError as err:
+            print("error: %s" % err, file=sys.stderr)
+            raise SystemExit(2)
         expenses = storage.load()
-        expenses.append(tracker.make_expense(args.payer, args.amount, args.category, args.note))
+        expenses.append(expense)
         storage.save(expenses)
         print("Added: %s paid %.2f for %s" % (args.payer, args.amount, args.category))
     elif args.command == "list":
