@@ -55,5 +55,21 @@ class R2ValidationTests(unittest.TestCase):
             self.assertFalse(os.path.exists(storage.DATA_FILE))
 
 
+class R1MoneyTests(unittest.TestCase):
+    def test_R1_split_shares_add_up_to_the_amount_in_cents(self):
+        shares = tracker.split_equally(100.10, ["a", "b", "c"])
+        cents = [round(v * 100) for v in shares.values()]
+        self.assertEqual(sum(cents), 10010)
+        self.assertLessEqual(max(cents) - min(cents), 1)
+
+    def test_R1_total_has_no_float_noise(self):
+        items = [tracker.make_expense("a", 0.1, "food"), tracker.make_expense("b", 0.2, "food")]
+        self.assertEqual(tracker.total(items), 0.3)
+
+    def test_R1_split_with_nobody_is_a_clear_error(self):
+        with self.assertRaises(ValueError):
+            tracker.split_equally(10, [])
+
+
 if __name__ == "__main__":
     unittest.main()

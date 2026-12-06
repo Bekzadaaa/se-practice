@@ -16,13 +16,20 @@ def make_expense(payer, amount, category, note=""):
     return {"payer": payer.strip(), "amount": amount, "category": category, "note": note}
 
 
+def _cents(amount):
+    return int(round(amount * 100))
+
+
 def total(expenses):
-    return sum(e["amount"] for e in expenses)
+    return sum(_cents(e["amount"]) for e in expenses) / 100
 
 
 def split_equally(amount, people):
-    share = amount / len(people)
-    return {p: share for p in people}
+    """Split in whole cents; the first people get the one-cent remainders."""
+    if not people:
+        raise ValueError("at least one person is needed to split")
+    base, extra = divmod(_cents(amount), len(people))
+    return {p: (base + (1 if i < extra else 0)) / 100 for i, p in enumerate(people)}
 
 
 def category_label(category):
@@ -48,7 +55,7 @@ def service_fee(category, amount):
 
 
 def totals_by_category(expenses):
-    result = {}
+    cents = {}
     for e in expenses:
-        result[e["category"]] = result.get(e["category"], 0) + e["amount"]
-    return result
+        cents[e["category"]] = cents.get(e["category"], 0) + _cents(e["amount"])
+    return {cat: c / 100 for cat, c in cents.items()}
