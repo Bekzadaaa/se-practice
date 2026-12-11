@@ -37,7 +37,7 @@ describe('the eight cases T1-T8 of the contract (README 3.5)', () => {
   test('T5 duration = 121: 11:30, 121 min -> too_long', () => {
     const r = run('11:30', '121');
     expect([r.isAvailable, r.reasonCode]).toEqual([false, 'too_long']);
-    expect(r.message).toBe('A booking can last at most 120 minutes.');
+    expect(r.message).toBe('121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split it into two bookings.');
   });
   test('T6 past start time: 08:00, 30 min -> past_time', () => {
     const r = run('08:00', '30');
