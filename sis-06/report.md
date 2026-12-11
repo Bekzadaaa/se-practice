@@ -162,16 +162,24 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 `boundary`, `invalid`, `repeated`, `error`, every one at least once. **Verdict:** `PASS`, `FAIL`,
 `SIMULATED` or `NOT RUN`. A simulated result is never `PASS`.
 
+The cases run **in this order, as one session, starting from the sample data** (E1 10 seats left,
+E2 0 left, E3 closed with 5 left), so T6 sees the R1 confirmed in T1. Expected = status - message -
+seats left for the event after the request.
+
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | | |
-| T2 | | | | | | | |
-| T3 | | | | | | | |
-| T4 | | | | | | | |
-| T5 | | | | | | | |
-| T6 | | | | | | | |
-| T7 | | | | | | | |
-| T8 | | | | | | | |
+| T1 | normal | R1, E1, 2 | confirmed - Reserved 2 seat(s) for E1. Seats left: 8. - left 8 | | | | |
+| T2 | boundary | R2, E1, 4 (the largest allowed) | confirmed - Reserved 4 seat(s) for E1. Seats left: 4. - left 4 | | | | |
+| T3 | boundary | R3, E1, 5 (one past the largest) | invalid_seats - Choose 1 to 4 seats (a whole number). - left empty (E1 stays 4) | | | | |
+| T4 | invalid | R4, E1, two | invalid_seats - Choose 1 to 4 seats (a whole number). - left empty (E1 stays 4) | | | | |
+| T5 | invalid | R 5!, E1, 1 | invalid_request - Enter a request ID: 1-20 letters, digits or hyphens. - left empty (E1 stays 4) | | | | |
+| T6 | repeated | R1, E1, 2 (R1 sent a second time) | duplicate - Request R1 is already confirmed. Nothing was changed. - left 4 | | | | |
+| T7 | error | R7, E3, 1 (E3 is closed) | event_closed - Event E3 is closed. No seats can be reserved. - left 5 | | | | |
+| T8 | error | R8, E2, 1 (E2 is full) | not_enough_seats - Only 0 seat(s) left for E2. Choose fewer seats or another event. - left 0 | | | | |
+| T9 | error | R9, E9, 1 (no such event) | unknown_event - Unknown event code. Choose E1, E2 or E3. - left empty | | | | |
+| T10 | boundary | R10, E1, 0 (one below the smallest) | invalid_seats - Choose 1 to 4 seats (a whole number). - left empty (E1 stays 4) | | | | |
+| T11 | boundary | R11, E1, 1 (the smallest allowed) | confirmed - Reserved 1 seat(s) for E1. Seats left: 3. - left 3 | | | | |
+| T12 | boundary | R12, E1, 3 (exactly the seats left) | confirmed - Reserved 3 seat(s) for E1. Seats left: 0. - left 0 | | | | |
 
 ---
 
