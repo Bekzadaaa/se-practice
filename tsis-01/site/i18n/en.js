@@ -36,6 +36,10 @@ window.I18N.en = {
   "card.contact.text": "University e-mail, GitHub and a contact form.",
   "card.open": "Open",
   "fig.caption": "notebook · page 01",
+  "fig.school": "school",
+  "fig.olymp": "olympiads",
+  "fig.kbtu": "KBTU",
+  "fig.career": "career",
 
   "about.label": "01 — About",
   "about.title": "About me",
@@ -120,7 +124,6 @@ window.I18N.en = {
   "privacy.storage.text": "The site remembers only the language you chose, in your browser's localStorage. There are no cookies, analytics or trackers.",
   "privacy.updated": "Last updated: December 2026",
 
-  "nf.label": "404",
   "nf.title": "Page not found",
   "nf.text": "The page you are looking for does not exist or has been moved.",
   "nf.home": "Back to Home",

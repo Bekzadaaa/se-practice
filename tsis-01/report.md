@@ -253,13 +253,17 @@ is none.
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** (the commit hash)
+**First usable output, committed unchanged:** @@FIRST@@
 
 The exact initial prompt:
 
 ```text
-(paste here)
+Build the first version of my personal website in site/ from the requirements (report.md §2: FR-01..FR-10, NFR-01..NFR-07, AC-01..AC-10) and the design (§4: sitemap, wireframes, sequence and component diagrams). Static HTML + own CSS + vanilla JS, no frameworks, for InfinityFree. Pages: index, about, education, projects, contact, privacy, 404. All texts only in i18n/kk.js, ru.js, en.js; a ҚАЗ/РУС/ENG switch on every page that keeps the same page (?lang= + localStorage). Contact form with validation messages in 3 languages that opens mailto to bek_sultan@kbtu.kz. Style: moderate minimalism, "engineering notebook", not childish, not a default template. Content (true, do not invent anything): Sultan Bekzada, KBTU SITE student; school named after A. Baitursynov; subjects ADS, Statistics, History, Databases, Cybersecurity, Discrete Mathematics, Machine Learning; hobbies volleyball, hunting and fishing, video games, vibe coding; achievements: informatics/math olympiads, Altyn Belgi, regional judo gold, robototechnics; projects: family budget tracker (...), alternative WSP (...), ; GitHub Bekzadaaa. Never include phone, personal email, student ID, address, grades. Also add .htaccess (HTTPS redirect, 404), README.md and AGENTS.md.
 ```
+
+Risks I saw at CP3: the Kazakh translation could be wrong; the texts depend on JavaScript; the free
+hosting was unstable (502 banner, a DNS error when creating the account); the AI could fill my "(...)"
+placeholders with invented project details (it did not).
 
 ### 5.2 Clean-up of the generated code
 
@@ -268,11 +272,11 @@ looked.
 
 | Looked for | What I found and removed |
 | --- | --- |
-| Unused code | |
-| Placeholder text | |
-| Fabricated claims | |
-| Exposed secrets | |
-| Unnecessary packages | |
+| Unused code | A script compared every `data-i18n` key and every CSS class with the dictionaries and the stylesheet: the key `nf.label` (3 files) and the class `.mono` were unused and removed; later the refactoring removed duplicated loops and checks in `js/app.js` |
+| Placeholder text | My prompt still had "(...)" for the projects; the output had no "Lorem ipsum", "John Doe" or invented filler (searched all files). The chart labels were English-only text inside HTML: moved into the three dictionaries |
+| Fabricated claims | Read every sentence in kk, ru and en: projects are only "course project" descriptions, no invented stack or numbers; "Robotics" was too vague and was rewritten from my own description (club, competitions, republican olympiad); "no cookies" turned out false on the live host and was corrected |
+| Exposed secrets | Searched site/ for keys, passwords and tokens (check_tsis W2 plus a manual grep for "password", "key", "token"): none found; the hosting password is not in any file |
+| Unnecessary packages | none found: no package.json, no CDN, no framework, no web font; the testing tools (axe-core, html-validate, Lighthouse, linkinator) were installed outside site/ and are not deployed |
 
 ---
 
