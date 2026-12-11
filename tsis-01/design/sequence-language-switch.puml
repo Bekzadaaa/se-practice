@@ -1,0 +1,27 @@
+@startuml sequence-language-switch
+title Visitor switches the language on the Projects page (US-02, AC-02, AC-03)
+actor Visitor
+participant "Browser" as B
+participant "projects.html" as P
+participant "js/app.js" as A
+participant "i18n/kk.js\nru.js / en.js" as D
+database "localStorage" as LS
+
+Visitor -> B : open projects.html?lang=en
+B -> P : load page
+P -> D : load dictionaries
+P -> A : load script
+A -> A : lang = ?lang= || localStorage || "en"
+A -> D : I18N["en"]
+A -> P : fill data-i18n texts, title,\nmeta description, <html lang="en">
+Visitor -> P : press "ҚАЗ"
+P -> A : click(lang = "kk")
+A -> LS : setItem("lang", "kk")
+A -> D : I18N["kk"]
+A -> P : refill texts, <html lang="kk">
+A -> B : history.replaceState("projects.html?lang=kk")
+A -> P : add ?lang=kk to every internal link
+Visitor -> P : open "Білім" (Education)
+P -> B : education.html?lang=kk
+B --> Visitor : Education page in Kazakh
+@enduml

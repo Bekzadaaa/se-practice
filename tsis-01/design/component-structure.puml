@@ -1,0 +1,36 @@
+@startuml component-structure
+title Component structure of the personal website (static, InfinityFree)
+package "InfinityFree (HTTPS)" {
+  component ".htaccess\n(HTTPS redirect, 404)" as HT
+  package "Pages" {
+    component "index.html" as Home
+    component "about.html" as About
+    component "education.html" as Edu
+    component "projects.html" as Proj
+    component "contact.html" as Contact
+    component "privacy.html" as Priv
+    component "404.html" as NotFound
+  }
+  component "css/style.css" as CSS
+  component "js/app.js\n(i18n, nav menu, form)" as App
+  package "i18n" {
+    component "kk.js" as KK
+    component "ru.js" as RU
+    component "en.js" as EN
+  }
+  component "img/favicon.svg" as Fav
+}
+component "Visitor's mail application" as Mail
+database "localStorage\n(lang only)" as LS
+
+HT --> NotFound : ErrorDocument 404
+Home ..> CSS
+Home ..> App
+Contact ..> App
+App --> KK
+App --> RU
+App --> EN
+App --> LS : remember language
+App --> Mail : mailto: (contact form)
+Home ..> Fav
+@enduml

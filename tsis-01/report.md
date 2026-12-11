@@ -195,29 +195,38 @@ replaced at any time without exposing my private accounts.
 ### 4.1 Sitemap and wireframes
 
 ```text
-(paste here)
+/ (index.html) ........ Home: name, status, introduction, section cards
+├── about.html ........ About: interests and hobbies, achievements
+├── education.html .... Education: KBTU SITE, previous school, completed subjects
+├── projects.html ..... Projects: family budget tracker, alternative WSP
+├── contact.html ...... Contact: university e-mail, GitHub, contact form (mailto)
+├── privacy.html ...... Privacy: what is published, what is not, the form stores nothing
+└── 404.html .......... Not found (served by .htaccess ErrorDocument)
+
+Every page: header (monogram, navigation, language switch ҚАЗ / РУС / ENG), main, footer
+Language: ?lang=kk|ru|en on every internal link + localStorage; default en
 ```
 
 | Wireframe | File in `design/` |
 | --- | --- |
-| Desktop | |
-| Mobile | |
+| Desktop | design/wireframe-desktop.svg |
+| Mobile | design/wireframe-mobile.svg |
 
 ### 4.2 Diagrams
 
 | Diagram | Kind | File in `design/` |
 | --- | --- | --- |
-| Behaviour | use-case or sequence | |
-| Structure | component or class | |
+| Behaviour | sequence | design/sequence-language-switch.puml |
+| Structure | component | design/component-structure.puml |
 
 ### 4.3 Architecture
 
 | | |
 | --- | --- |
-| Page or component structure | |
-| Navigation | |
-| Language switching | |
-| Storage | |
+| Page or component structure | Seven static HTML pages share one stylesheet (`css/style.css`) and one script (`js/app.js`); every visible text is an `data-i18n` key resolved from `i18n/kk.js`, `ru.js`, `en.js` |
+| Navigation | The same header on every page with six links and `aria-current="page"` on the current one; below 760 px it collapses into a menu button with `aria-expanded` |
+| Language switching | `app.js` reads the language from `?lang=`, then localStorage, then defaults to `en`; it fills every `data-i18n` element, the title, the meta description and `<html lang>`; the switch rewrites the URL of the same page (`history.replaceState`) and adds `?lang=` to all internal links, so the visitor stays on the page |
+| Storage | No database and no server-side storage; only the chosen language code in the visitor's localStorage; the contact form keeps nothing |
 
 ### 4.4 Design decisions
 
@@ -225,8 +234,9 @@ At least two.
 
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | Static HTML + vanilla JS + own CSS, no build step | React/Vite or a CSS framework (Bootstrap, Tailwind) | Uploads to InfinityFree as-is and stays small and unique; but the header markup is repeated in seven HTML files |
+| 2 | Texts in one JS dictionary per language, pages hold only keys | Three copies of every page (`/kk/`, `/ru/`, `/en/`) or PHP includes | One place to change each text and no drift between languages; but the texts need JavaScript, so a `<noscript>` notice is shown and search engines index the default language only |
+| 3 | Contact form that opens the visitor's mail application (mailto) | A PHP form that sends e-mail from the server | No server code, no SMTP password to protect and nothing stored; but the visitor needs a mail application, so the address is also shown as a plain link |
 
 ### 4.5 Reused components
 
@@ -235,7 +245,7 @@ is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| | | |
+| none | No template, framework, icon set, web font or library; system fonts and own SVG only | — |
 
 ---
 
