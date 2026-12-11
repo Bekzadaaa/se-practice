@@ -233,7 +233,7 @@ Build the first version of my personal website in site/ from the requirements (r
 ```text
 Генерирую первую версию по твоему промпту. Сразу два замечания: в промпте вместо описания проектов остались (...), а «robototechnics» указана без подробностей. Поэтому опишу их минимально и ничего не буду додумывать.
 
-[... the generated files are not pasted: site/i18n/en.js, kk.js, ru.js, site/js/app.js, site/css/style.css, the seven HTML pages, site/.htaccess, site/img/favicon.svg, site/README.md, site/AGENTS.md, as committed unchanged in @@FIRST@@]
+[... the generated files are not pasted: site/i18n/en.js, kk.js, ru.js, site/js/app.js, site/css/style.css, the seven HTML pages, site/.htaccess, site/img/favicon.svg, site/README.md, site/AGENTS.md, as committed unchanged in d3b59a1]
 
 [tool calls: saved the first output unchanged; served it locally and took screenshots in headless Chrome: lang and title change in kk/ru/en, no horizontal scroll at 375 px, no console errors; searched for unused i18n keys and CSS classes; fixed the findings; zipped the site for upload]
 
@@ -427,7 +427,7 @@ Refactor site/ for maintainability without changing behaviour: remove duplicatio
 ```text
 Делаю рефакторинг app.js и добавляю описания предметов на трёх языках.
 
-[... site/js/app.js rewritten, as committed in @@CP4A@@; i18n/*.js gained subj.*.desc keys; build script and CSS updated]
+[... site/js/app.js rewritten, as committed in 8d9f0e3; i18n/*.js gained subj.*.desc keys; build script and CSS updated]
 
 [tool calls: rebuilt pages; restarted the local server; reran the test script (all PASS, axe {}); screenshot of education.html in Kazakh; changed the subjects note in three languages]
 

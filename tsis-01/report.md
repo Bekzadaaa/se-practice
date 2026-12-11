@@ -122,11 +122,11 @@ is optional: a question you asked me, and the answer, if any.
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP1 Requirements | 2026-12-11 | @@CP1@@ | none | Report §1–§3: baseline, 10 FR, 7 NFR, 8 stories, 10 criteria, backlog, content inventory, privacy classification, contact method |
-| CP2 Design | 2026-12-11 | @@CP2@@ | none | Report §4; design/: sitemap, desktop and mobile wireframes (SVG), sequence and component diagrams (PlantUML) |
-| CP3 Prototype | 2026-12-11 | @@CP3@@ | none | site/: the first AI output committed unchanged, then the clean-up; site/README.md and AGENTS.md; report §5 |
-| CP4 Quality | 2026-12-11 | @@CP4@@ | none | Contrast and validator fixes, refactoring of app.js, course topics and academic hobbies, fixes from the agentic review; 18 tests, automated checks, user test; report §6–§8; ai-evidence.md |
-| CP5 Launch | 2026-12-11 | @@CP5@@ | none | Deployed on InfinityFree over HTTPS, deployed checks, screenshots, submission.yml, release tag, reflection; report §9–§10 |
+| CP1 Requirements | 2026-12-11 | b8a96ef | none | Report §1–§3: baseline, 10 FR, 7 NFR, 8 stories, 10 criteria, backlog, content inventory, privacy classification, contact method |
+| CP2 Design | 2026-12-11 | f62dd8f | none | Report §4; design/: sitemap, desktop and mobile wireframes (SVG), sequence and component diagrams (PlantUML) |
+| CP3 Prototype | 2026-12-11 | 83815a0 | none | site/: the first AI output committed unchanged, then the clean-up; site/README.md and AGENTS.md; report §5 |
+| CP4 Quality | 2026-12-11 | b9452b9 | none | Contrast and validator fixes, refactoring of app.js, course topics and academic hobbies, fixes from the agentic review; 18 tests, automated checks, user test; report §6–§8; ai-evidence.md |
+| CP5 Launch | 2026-12-11 | 02943d4 | none | Deployed on InfinityFree over HTTPS, deployed checks, screenshots, submission.yml, release tag, reflection; report §9–§10 |
 
 ---
 
@@ -257,7 +257,7 @@ is none.
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** @@FIRST@@
+**First usable output, committed unchanged:** d3b59a1
 
 The exact initial prompt:
 
@@ -467,7 +467,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | R-1: "Конфиденциальность" overflows at 320 px; add overflow-wrap/hyphens and a smaller minimum font size | accepted | Real AC-07/NFR-01 failure that my own test missed (it checked only kk) | T-08 FAIL → T-09 PASS; css/style.css `.page-head h1`; commit @@CP4@@ |
+| 1 | R-1: "Конфиденциальность" overflows at 320 px; add overflow-wrap/hyphens and a smaller minimum font size | accepted | Real AC-07/NFR-01 failure that my own test missed (it checked only kk) | T-08 FAIL → T-09 PASS; css/style.css `.page-head h1`; commit b9452b9 |
 | 2 | R-2: the focus ring of ҚАЗ/РУС/ENG is clipped by overflow:hidden | accepted | AC-10 requires a visible focus on every button | `.lang` without overflow; R2-focus check PASS; T-12 |
 | 3 | R-3: the logo's aria-label does not contain the visible text "SB" (axe serious) | accepted | NFR-03 says 0 serious violations | brand.home = "SB — Sultan Bekzada, Home" in 3 files; T-11 axe {} |
 | 4 | R-5: footer name in Latin on kk/ru pages, English aria-label on Contact, HTML meta differs from en.js | accepted | FR-02 and NFR-07: every text must change with the language | footer uses `home.name`; new key `contact.links.label`; meta text equal to en.js |
@@ -489,7 +489,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://bekzada-kbtu.page.gd |
-| Final commit | @@CP5@@ |
+| Final commit | 02943d4 |
 | Release tag | tsis-01-release |
 | Launch date | 2026-12-11 |
 | Hosting limitations | InfinityFree free plan: a shared certificate for the free subdomain (no custom SSL); a JavaScript bot check and a technical cookie on the first visit, so automated tools cannot reach the site (Lighthouse and axe were run locally); no PHP mail; daily usage limits; the host had a 502 incident and a DNS error while I created the account |
