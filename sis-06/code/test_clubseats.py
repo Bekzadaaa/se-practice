@@ -30,5 +30,15 @@ class TestCases(unittest.TestCase):
         self.assertEqual(sorted(book.confirmed), ["R1", "R11", "R12", "R2"])
 
 
+class TestFinding1(unittest.TestCase):
+    def test_non_ascii_digits_are_invalid_seats_not_a_crash(self):
+        for seats in ["\u00b2", "\u0663", "\uff12", "1\u00b2"]:
+            with self.subTest(repr(seats)):
+                book = SeatBook()
+                r = book.reserve("R1", "E1", seats)
+                self.assertEqual(r.status, "invalid_seats")
+                self.assertEqual(book.seats_left("E1"), 10)
+
+
 if __name__ == "__main__":
     unittest.main()
