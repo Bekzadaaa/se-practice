@@ -38,7 +38,14 @@ export function checkRequest(input: CheckInput): CheckOutput {
     case 'past_time':
       return { isAvailable: false, reasonCode, message: 'Choose a start time later than now.', request };
     case 'too_long':
-      return { isAvailable: false, reasonCode, message: `A booking can last at most ${MAX_DURATION} minutes.`, request };
+      // Week 13: say what was entered, the limit and what to do. durationMinutes is the parsed whole
+      // number from validation.ts, never the raw text, so nothing the student typed is echoed (SC6).
+      return {
+        isAvailable: false,
+        reasonCode,
+        message: `${durationMinutes} minutes is too long: a booking can last at most ${MAX_DURATION} minutes. Choose ${MAX_DURATION} minutes or less, or split it into two bookings.`,
+        request,
+      };
     case 'room_blocked':
       return { isAvailable: false, reasonCode, message: `Room ${room} is blocked.`, request };
     case 'overlap': {
