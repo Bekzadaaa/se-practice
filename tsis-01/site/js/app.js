@@ -8,82 +8,97 @@
   var SUPPORTED = ["kk", "ru", "en"];
   var DEFAULT_LANG = "en";
   var STORAGE_KEY = "lang";
+  var CONTACT_EMAIL = "bek_sultan@kbtu.kz";
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var FORM_FIELDS = {
+    name: function (v) { return v.length >= 2; },
+    email: function (v) { return EMAIL_RE.test(v); },
+    message: function (v) { return v.length >= 10; }
+  };
 
-  function readStoredLang() {
-    try { return window.localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+  /* ---------- small helpers ---------- */
+
+  function each(selector, fn) {
+    Array.prototype.forEach.call(document.querySelectorAll(selector), fn);
   }
 
-  function storeLang(lang) {
-    try { window.localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* storage blocked: the URL still carries ?lang= */ }
+  function isSupported(lang) {
+    return SUPPORTED.indexOf(lang) !== -1;
   }
+
+  function lookup(lang, key) {
+    var dict = (window.I18N && window.I18N[lang]) || {};
+    return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : null;
+  }
+
+  function storage(action, value) {
+    try {
+      return action === "get" ? window.localStorage.getItem(STORAGE_KEY) : window.localStorage.setItem(STORAGE_KEY, value);
+    } catch (e) {
+      return null; /* storage blocked: the URL still carries ?lang= */
+    }
+  }
+
+  function field(name) {
+    return document.getElementById("f-" + name);
+  }
+
+  /* ---------- language ---------- */
 
   function detectLang() {
     var fromUrl = new URLSearchParams(window.location.search).get("lang");
-    if (SUPPORTED.indexOf(fromUrl) !== -1) return fromUrl;
-    var stored = readStoredLang();
-    if (SUPPORTED.indexOf(stored) !== -1) return stored;
-    return DEFAULT_LANG;
+    if (isSupported(fromUrl)) return fromUrl;
+    var stored = storage("get");
+    return isSupported(stored) ? stored : DEFAULT_LANG;
   }
 
   var currentLang = detectLang();
 
+  /* Current language first, English as the fallback, the key itself as the last resort. */
   function t(key) {
-    var dict = (window.I18N && window.I18N[currentLang]) || {};
-    if (Object.prototype.hasOwnProperty.call(dict, key)) return dict[key];
-    var fallback = (window.I18N && window.I18N[DEFAULT_LANG]) || {};
-    return Object.prototype.hasOwnProperty.call(fallback, key) ? fallback[key] : key;
+    var text = lookup(currentLang, key);
+    if (text === null) text = lookup(DEFAULT_LANG, key);
+    return text === null ? key : text;
   }
 
   /* Adds ?lang= to every internal .html link so the language follows the visitor (FR-03). */
   function updateLinks() {
-    var links = document.querySelectorAll("a[href]");
-    for (var i = 0; i < links.length; i++) {
-      var a = links[i];
+    each("a[href]", function (a) {
       var href = a.getAttribute("href");
-      if (!href || /^(https?:|mailto:|#)/i.test(href)) continue;
+      if (/^(https?:|mailto:|#)/i.test(href)) return;
       var path = href.split("?")[0].split("#")[0];
-      if (!/\.html$/i.test(path) && path !== "/") continue;
+      if (!/\.html$/i.test(path) && path !== "/") return;
       var hash = href.indexOf("#") !== -1 ? href.slice(href.indexOf("#")) : "";
       a.setAttribute("href", path + "?lang=" + currentLang + hash);
-    }
+    });
   }
 
   function applyLang() {
     document.documentElement.lang = currentLang;
-
-    var nodes = document.querySelectorAll("[data-i18n]");
-    for (var i = 0; i < nodes.length; i++) {
-      nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
-    }
-
+    each("[data-i18n]", function (el) {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
     /* data-i18n-attr="aria-label:nav.label;placeholder:form.name" */
-    var attrNodes = document.querySelectorAll("[data-i18n-attr]");
-    for (var j = 0; j < attrNodes.length; j++) {
-      var pairs = attrNodes[j].getAttribute("data-i18n-attr").split(";");
-      for (var k = 0; k < pairs.length; k++) {
-        var parts = pairs[k].split(":");
-        if (parts.length === 2) attrNodes[j].setAttribute(parts[0].trim(), t(parts[1].trim()));
-      }
-    }
-
+    each("[data-i18n-attr]", function (el) {
+      el.getAttribute("data-i18n-attr").split(";").forEach(function (pair) {
+        var parts = pair.split(":");
+        if (parts.length === 2) el.setAttribute(parts[0].trim(), t(parts[1].trim()));
+      });
+    });
     var titleKey = document.body.getAttribute("data-title");
     if (titleKey) document.title = t(titleKey);
-    var desc = document.querySelector('meta[name="description"]');
-    if (desc) desc.setAttribute("content", t("meta.desc"));
-
-    var buttons = document.querySelectorAll("[data-lang]");
-    for (var b = 0; b < buttons.length; b++) {
-      buttons[b].setAttribute("aria-pressed", buttons[b].getAttribute("data-lang") === currentLang ? "true" : "false");
-    }
-
+    each('meta[name="description"]', function (meta) { meta.setAttribute("content", t("meta.desc")); });
+    each("[data-lang]", function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === currentLang));
+    });
     updateLinks();
     refreshFormErrors();
   }
 
   function setLang(lang) {
-    if (SUPPORTED.indexOf(lang) === -1) return;
+    if (!isSupported(lang)) return;
     currentLang = lang;
-    storeLang(lang);
+    storage("set", lang);
     var url = new URL(window.location.href);
     url.searchParams.set("lang", lang);
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
@@ -91,31 +106,31 @@
   }
 
   function initLangSwitch() {
-    var buttons = document.querySelectorAll("[data-lang]");
-    for (var i = 0; i < buttons.length; i++) {
-      buttons[i].addEventListener("click", function (e) {
-        setLang(e.currentTarget.getAttribute("data-lang"));
-      });
-    }
+    each("[data-lang]", function (btn) {
+      btn.addEventListener("click", function () { setLang(btn.getAttribute("data-lang")); });
+    });
   }
+
+  /* ---------- navigation ---------- */
 
   function initNav() {
     var page = document.body.getAttribute("data-page");
-    var current = document.querySelector('.site-nav a[data-page="' + page + '"]');
-    if (current) current.setAttribute("aria-current", "page");
+    each('.site-nav a[data-page="' + page + '"]', function (a) { a.setAttribute("aria-current", "page"); });
 
     var toggle = document.querySelector(".menu-btn");
     var nav = document.getElementById("site-nav");
     if (!toggle || !nav) return;
+
+    function setOpen(open) {
+      toggle.setAttribute("aria-expanded", String(open));
+      nav.classList.toggle("is-open", open);
+    }
     toggle.addEventListener("click", function () {
-      var open = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", open ? "false" : "true");
-      nav.classList.toggle("is-open", !open);
+      setOpen(toggle.getAttribute("aria-expanded") !== "true");
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && nav.classList.contains("is-open")) {
-        nav.classList.remove("is-open");
-        toggle.setAttribute("aria-expanded", "false");
+        setOpen(false);
         toggle.focus();
       }
     });
@@ -123,83 +138,67 @@
 
   /* ---------- contact form (FR-07): validation in the current language, then mailto ---------- */
 
-  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var shownErrors = {};
 
-  function validators() {
-    return {
-      name: function (v) { return v.trim().length >= 2; },
-      email: function (v) { return EMAIL_RE.test(v.trim()); },
-      message: function (v) { return v.trim().length >= 10; }
-    };
-  }
-
-  function showError(field, show) {
-    var input = document.getElementById("f-" + field);
-    var box = document.getElementById("err-" + field);
+  function showError(name, show) {
+    var input = field(name);
+    var box = document.getElementById("err-" + name);
     if (!input || !box) return;
-    shownErrors[field] = show;
-    box.textContent = show ? t("err." + field) : "";
-    input.setAttribute("aria-invalid", show ? "true" : "false");
+    shownErrors[name] = show;
+    box.textContent = show ? t("err." + name) : "";
+    input.setAttribute("aria-invalid", String(show));
   }
 
   function refreshFormErrors() {
-    for (var f in shownErrors) {
-      if (shownErrors[f]) showError(f, true);
-    }
+    Object.keys(shownErrors).forEach(function (name) {
+      if (shownErrors[name]) showError(name, true);
+    });
+  }
+
+  function isValid(name) {
+    return FORM_FIELDS[name](field(name).value.trim());
+  }
+
+  function buildMailto(name, email, message) {
+    var subject = t("form.subject") + " — " + name;
+    var body = message + "\n\n" + t("form.from") + ": " + name + " <" + email + ">";
+    return "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
   }
 
   function initForm() {
     var form = document.getElementById("contact-form");
     if (!form) return;
     var status = document.getElementById("form-status");
-    var checks = validators();
+    var names = Object.keys(FORM_FIELDS);
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var firstBad = null;
-      for (var field in checks) {
-        var input = document.getElementById("f-" + field);
-        var ok = checks[field](input.value);
-        showError(field, !ok);
-        if (!ok && !firstBad) firstBad = input;
-      }
-      if (firstBad) {
+      var invalid = names.filter(function (name) {
+        var bad = !isValid(name);
+        showError(name, bad);
+        return bad;
+      });
+      if (invalid.length) {
         status.textContent = "";
-        firstBad.focus();
+        field(invalid[0]).focus();
         return;
       }
-      var name = document.getElementById("f-name").value.trim();
-      var email = document.getElementById("f-email").value.trim();
-      var message = document.getElementById("f-message").value.trim();
-      var subject = t("form.subject") + " — " + name;
-      var body = message + "\n\n" + t("form.from") + ": " + name + " <" + email + ">";
       status.textContent = t("form.ok");
-      window.location.href = "mailto:bek_sultan@kbtu.kz?subject=" + encodeURIComponent(subject) +
-        "&body=" + encodeURIComponent(body);
+      window.location.href = buildMailto(field("name").value.trim(), field("email").value.trim(), field("message").value.trim());
     });
 
-    var fields = ["name", "email", "message"];
-    for (var i = 0; i < fields.length; i++) {
-      (function (field) {
-        var input = document.getElementById("f-" + field);
-        input.addEventListener("input", function () {
-          if (shownErrors[field] && checks[field](input.value)) showError(field, false);
-        });
-      })(fields[i]);
-    }
-  }
-
-  function initYear() {
-    var y = document.getElementById("year");
-    if (y) y.textContent = String(new Date().getFullYear());
+    names.forEach(function (name) {
+      field(name).addEventListener("input", function () {
+        if (shownErrors[name] && isValid(name)) showError(name, false);
+      });
+    });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
     initLangSwitch();
     initNav();
     initForm();
-    initYear();
+    each("#year", function (y) { y.textContent = String(new Date().getFullYear()); });
     applyLang();
     document.documentElement.classList.add("ready");
   });
