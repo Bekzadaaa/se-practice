@@ -1,0 +1,50 @@
+# week-13/submission.yml — your declaration for this lab.
+schema: 1
+week: "13"
+
+student:
+  name: Sultan Bekzada
+  student_id: 24B032035
+  github: Bekzadaaa
+
+assistant:
+  tool: Claude
+  model: Claude Opus 5.5 (claude-opus-5-5)
+
+project:
+  starting_point: week-12
+  baseline_commit: c89f52f
+  language: ts
+
+workflow:
+  issues: [15, 16]
+  pull_request: 17
+  reviewer: Aziz240307
+  reviewed_pr: 
+  decision: no-merge
+
+counts:
+  cases_pass: 7
+  findings: 5
+  findings_confirmed: 2
+
+checker:
+  pass: 16
+  fail: 5
+  error: 0
+  commit: d719a1b
+  known_fails: [E1, E3, L7, L8, L13]
+
+review_findings:
+  - "C3: the first wording advised 'split it into two bookings'; 12:00 + 720 min showed the advice is wrong (two 360-min bookings are still too_long) - fixed to 'shorter bookings' in 038137b (#15)"
+  - "C2: 11:30 + 120 min is still available after the change - pinned in src/duration-feedback.test.ts (#16)"
+  - "src/checker.ts:46: the security reviewer's claim that hostile text reaches the message is unsupported - '<b>121</b>' is invalid_time first"
+  - "merge gate: reviewer approval missing, so the decision is NO MERGE until Aziz240307 reviews PR #17"
+
+honesty:
+  not_self_approved: yes
+  reviewer_never_pushed: yes
+  booking_decisions_unchanged: yes
+  merged_only_through_gate: yes
+  outputs_unedited: yes
+  ai_usage_disclosed: yes
