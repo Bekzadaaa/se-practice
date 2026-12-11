@@ -101,15 +101,18 @@ At least one criterion per story, in Given / When / Then:
 
 | Item | Stories / requirements | Priority | Iteration | Status |
 | --- | --- | --- | --- | --- |
-| Page skeleton, shared navigation, six pages | US-01, FR-01, FR-04 | must | 1 | planned |
-| Language switch with i18n dictionaries, kept across pages | US-02, FR-02, FR-03, NFR-07 | must | 1 | planned |
-| Content in English: home, about, education, projects | US-01, US-03, FR-04, FR-05, FR-06 | must | 1 | planned |
-| Contact form with validation and mailto | US-04, FR-07, FR-08 | must | 1 | planned |
-| Kazakh and Russian translations, reviewed by me | US-02, FR-02 | must | 2 | planned |
-| Responsive layout and mobile menu | US-05, NFR-01 | must | 2 | planned |
-| Privacy page and privacy check | US-06, FR-09, NFR-04 | must | 2 | planned |
-| 404 page and HTTPS redirect (.htaccess) | US-07, FR-10, NFR-05 | should | 2 | planned |
-| Accessibility pass (focus, contrast, labels) | US-08, NFR-03 | should | 2 | planned |
+| Page skeleton, shared navigation, six pages | US-01, FR-01, FR-04 | must | 1 | done |
+| Language switch with i18n dictionaries, kept across pages | US-02, FR-02, FR-03, NFR-07 | must | 1 | done |
+| Content in English: home, about, education, projects | US-01, US-03, FR-04, FR-05, FR-06 | must | 1 | done |
+| Contact form with validation and mailto | US-04, FR-07, FR-08 | must | 1 | done |
+| Kazakh and Russian translations, reviewed by me | US-02, FR-02 | must | 2 | done |
+| Responsive layout and mobile menu | US-05, NFR-01 | must | 2 | done |
+| Privacy page and privacy check | US-06, FR-09, NFR-04 | must | 2 | done |
+| 404 page and HTTPS redirect (.htaccess) | US-07, FR-10, NFR-05 | should | 2 | done |
+| Accessibility pass (focus, contrast, labels) | US-08, NFR-03 | should | 2 | done |
+| Course topics for each subject (approved by me) and academic hobbies | US-03, FR-05, FR-06 | should | 2 | done |
+| Fixes from the agentic review (R-1, R-2, R-3, R-5, R-7, R-8, R-10) | US-02, US-05, US-08, NFR-01, NFR-03 | must | 2 | done |
+| Content-Security-Policy and HSTS headers (review R-6) | NFR-05 | could | 3 | not started |
 | Dark colour theme toggle | — | could | 3 | not started |
 
 ### 2.5 Checkpoints
@@ -137,8 +140,9 @@ language version exists (`n/a` for an image without text).
 | Item | kk | ru | en | Source and owner | Licence or permission |
 | --- | --- | --- | --- | --- | --- |
 | Home: name, status, introduction | yes | yes | yes | Written from my own answers; owner: me | My own content, published by me |
-| About: interests, hobbies, achievements | yes | yes | yes | My own facts; wording drafted with Claude and checked by me; owner: me | My own content |
+| About: personal and academic hobbies, achievements (incl. robotics: club, competitions, republican olympiad) | yes | yes | yes | My own facts; wording drafted with Claude and checked by me; owner: me | My own content |
 | Education: KBTU SITE, previous school, completed subjects | yes | yes | yes | My own facts (no grades); owner: me | My own content |
+| Education: course topics of each subject | yes | yes | yes | Drafted by Claude at my request as standard course topics, checked and approved by me; owner: me | My own content |
 | Projects: family budget tracker, alternative WSP | yes | yes | yes | My own university course projects; owner: me | My own content; no code or screenshots of the university's WSP are reused |
 | Contact form, labels and validation messages | yes | yes | yes | Generated with Claude, checked by me; owner: me | My own content |
 | Privacy statement | yes | yes | yes | Written for this site; owner: me | My own content |
@@ -157,8 +161,8 @@ language version exists (`n/a` for an image without text).
 | University and school (KBTU, SITE) | public | The main fact for the target audience |
 | Previous school (secondary school named after A. Baitursynov) | public | Asked by the brief; a school name does not locate my home |
 | Completed subjects (names only) | public | Shows my background; no grades attached |
-| Interests and hobbies (volleyball, hunting and fishing, video games, vibe coding) | public | Shows me as a person; nothing sensitive |
-| Achievements (informatics/mathematics olympiads, Altyn Belgi, regional judo gold) | public | True and verifiable by me; the certificates themselves are not published |
+| Interests and hobbies (personal: volleyball, hunting and fishing, video games; academic: vibe coding, learning programming languages, learning foreign languages) | public | Shows me as a person; nothing sensitive |
+| Achievements (informatics/mathematics olympiads, Altyn Belgi, regional judo gold, robotics club, competitions and the republican olympiad) | public | True and verifiable by me; the certificates themselves are not published |
 | University e-mail and GitHub username | public | Professional contact channels, safe to publish |
 | Personal Gmail address | omitted | The university address is enough; a personal address attracts spam |
 | Phone number | omitted | Forbidden by the brief; a call is not needed, e-mail is enough |
@@ -289,23 +293,28 @@ first four each at least once. Use the columns of your three languages.
 
 | Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| Navigation: Home / About / Education | navigation | Басты бет / Мен туралы / Білім | Главная / Обо мне / Образование | Home / About / Education |
+| Navigation: Projects / Contact / Privacy | navigation | Жобалар / Байланыс / Құпиялылық | Проекты / Контакты / Конфиденциальность | Projects / Contact / Privacy |
+| Mobile menu button | button | Мәзір | Меню | Menu |
+| Form send button | button | Жіберу | Отправить | Send |
+| Home buttons | button | Жобаларды көру / Маған жазу | Смотреть проекты / Написать мне | See projects / Contact me |
+| Name error | validation | Атыңызды енгізіңіз (кемінде 2 таңба). | Введите имя (минимум 2 символа). | Please enter your name (at least 2 characters). |
+| E-mail error | validation | Дұрыс электрондық пошта мекенжайын енгізіңіз, мысалы: name@example.com. | Введите корректный e-mail, например name@example.com. | Please enter a valid e-mail address, for example name@example.com. |
+| Message error | validation | Кемінде 10 таңбадан тұратын хабарлама жазыңыз. | Напишите сообщение длиной не менее 10 символов. | Please write a message of at least 10 characters. |
+| Page title (Home) | metadata | Сұлтан Бекзада — ҚБТУ SITE студенті | Султан Бекзада — студент SITE КБТУ | Sultan Bekzada — KBTU SITE student |
+| Meta description | metadata | Қазақстан-Британ техникалық университетінің ... студенті Сұлтан Бекзаданың жеке сайты. | Личный сайт Султана Бекзады, студента Школы информационных технологий и инженерии КБТУ. | Personal website of Sultan Bekzada, a student of the School of Information Technology and Engineering at KBTU. |
+| Status line | content | ҚБТУ студенті — Ақпараттық технологиялар және инженерия мектебі (SITE) | Студент КБТУ — Школа информационных технологий и инженерии (SITE) | Student at KBTU — School of Information Technology and Engineering (SITE) |
+| 404 page | content | Бет табылмады / Басты бетке оралу | Страница не найдена / Вернуться на главную | Page not found / Back to Home |
+| Privacy: not published | content | Телефон нөмірі, Жеке электрондық пошта, Студенттік ID нөмірі … | Номер телефона, Личная почта, Номер студенческого билета (ID) … | Phone number, Personal e-mail, Student ID number … |
 
 ### 6.2 Review and encoding
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | |
-| How the switch keeps the visitor on the same page | |
-| `lang` attribute per language | |
-| UTF-8 and Kazakh letters checked on the deployed site | |
+| How I reviewed the translations (and which tools assisted) | Claude drafted the kk and ru texts from my English facts; I read every page in Kazakh and Russian on the deployed site (screenshots lang-kk.png, lang-ru.png) and compared them with English; the three dictionaries have the same keys (checked by a script) |
+| How the switch keeps the visitor on the same page | `app.js` changes the texts in place and rewrites the address with `history.replaceState` (`projects.html?lang=kk`), and adds `?lang=` to every internal link; tests T-03 and T-04 |
+| `lang` attribute per language | `<html lang="kk">`, `<html lang="ru">`, `<html lang="en">` set by `app.js` on every page; the switch buttons carry their own `lang` too |
+| UTF-8 and Kazakh letters checked on the deployed site | `<meta charset="utf-8">` on every page; on https://bekzada-kbtu.page.gd I checked ә, ғ, қ, ң, ө, ұ, ү, і (for example "Сұлтан", "Құпиялылық", "Жобаларды көру") on desktop and on my iPhone |
 
 ---
 
@@ -317,12 +326,16 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | | | |
-| AC-02 | | | |
-| AC-03 | | | |
-| AC-04 | | | |
-| AC-05 | | | |
-| AC-06 | | | |
+| AC-01 | FR-04, NFR-01 | T-01 | PASS |
+| AC-02 | FR-02 | T-03 | PASS |
+| AC-03 | FR-03 | T-04 | PASS |
+| AC-04 | FR-05 | T-05 | PASS |
+| AC-05 | FR-07 | T-06 | PASS |
+| AC-06 | FR-07, FR-08 | T-07, T-18 | PASS |
+| AC-07 | NFR-01 | T-08, T-09 | PASS |
+| AC-08 | FR-09 | T-17 | PASS |
+| AC-09 | FR-10 | T-15 | PASS |
+| AC-10 | NFR-03 | T-12 | PASS |
 
 ### 7.2 Executed tests
 
@@ -332,18 +345,26 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | | | | | | |
-| T-02 | | | | | | |
-| T-03 | | | | | | |
-| T-04 | | | | | | |
-| T-05 | | | | | | |
-| T-06 | | | | | | |
-| T-07 | | | | | | |
-| T-08 | | | | | | |
-| T-09 | | | | | | |
-| T-10 | | | | | | |
-| T-11 | | | | | | |
-| T-12 | | | | | | |
+| T-01 | responsive layout | Open index.html in kk, ru, en at 1366×768 and 375×667; measure h1, status, intro | Name and status fully visible, intro starts above the fold | Visible in all 6 cases | PASS | Local, Chrome headless (Playwright) |
+| T-02 | navigation | Click every navigation link on every page; crawl with linkinator | Every page opens, current page highlighted | 13 internal links, all 200; aria-current on the right link | PASS | Local, Chrome headless, linkinator |
+| T-03 | language switching | On projects.html?lang=en press ҚАЗ | Same page in Kazakh, html lang="kk" | URL projects.html?lang=kk, lang=kk, h1 "Жобалар" | PASS | Local, Chrome headless |
+| T-04 | language switching | Choose РУС on Home, open Education; then open about.html without ?lang= | Education and About in Russian | Education h1 "Образование"; about.html opened in ru from localStorage | PASS | Local, Chrome headless |
+| T-05 | navigation | Open education.html in en and search the text | KBTU SITE, the school, 7 subjects, no grades | 7 subjects, KBTU and school present, no grade pattern | PASS | Local, Chrome headless |
+| T-06 | forms | Submit with an empty name and "not-an-email" in kk, ru, en | Errors in the page language, aria-invalid, no mail opened | Errors in kk/ru/en, aria-invalid=true, no mailto navigation | PASS | Local, Chrome headless |
+| T-07 | forms | Fill a valid form and submit; capture the navigation | mailto to bek_sultan@kbtu.kz with subject and body | mailto:bek_sultan@kbtu.kz?subject=Message from the website — Test Visitor&body=… | PASS | Local, Chrome headless (DevTools protocol) |
+| T-08 | responsive layout | All 7 pages × 3 languages at 320 and 375 px; measure scrollWidth; open the menu | No horizontal scroll; menu opens | privacy.html?lang=ru scrollWidth 408 at 320 px ("Конфиденциальность" does not wrap); found by review R-1 | FAIL | Local, Chrome headless |
+| T-09 | responsive layout | Repeat T-08 after the R-1 fix | No horizontal scroll | All 21 page/language pairs fit at 320 and 375; menu opens, aria-expanded=true | PASS | Local, Chrome headless |
+| T-10 | accessibility | axe-core (WCAG 2 A/AA + best practice) on 6 pages × 3 languages | 0 serious violations | color-contrast (serious) on index and projects: #a4651c on #fbf9f4 = 4.47:1 | FAIL | Local, Chrome headless, axe-core |
+| T-11 | accessibility | axe-core with WCAG 2.1 A/AA after the fixes; Lighthouse on 4 pages | 0 violations; Lighthouse accessibility ≥ 90 | axe: 0 violations; Lighthouse accessibility 100 on all 4 | PASS | Local, Chrome headless, axe-core, Lighthouse 12 |
+| T-12 | accessibility | Keyboard only on contact.html: press Tab 16 times | Every link, button and field focusable with a visible outline | Logical order (skip, brand, nav, ҚАЗ/РУС/ENG, …, fields), outline on all | PASS | Local, Chrome headless |
+| T-13 | browser compatibility | Open the public site in Chrome on Windows and Safari on iPhone; a friend on his laptop and phone | Same layout and behaviour | Works in both; screenshots launch-desktop.png (Chrome) and launch-mobile.png (iPhone Safari) | PASS | Public URL: Chrome (Windows), Safari (iOS) |
+| T-14 | error handling | Block i18n/kk.js (404); block js/app.js (404) | English fallback; page still visible | kk.js missing → h1 "About me"; app.js missing → page visible after 1.5 s | PASS | Local, Chrome headless (request routing) |
+| T-15 | error handling | Open https://bekzada-kbtu.page.gd/abc | Custom 404 page with a link Home | Our 404 page appeared, link Home works | PASS | Public URL, Chrome (Windows) |
+| T-16 | deployed-site | Open the site with HTTPS, then type http://bekzada-kbtu.page.gd | Padlock; redirect to https:// | Secure connection; http:// was redirected to https:// | PASS | Public URL, Chrome (Windows) |
+| T-17 | deployed-site | On the public site switch all three languages on all 6 pages; read the Privacy page | Every text translated, Kazakh letters correct, privacy lists published / not published | All pages switch and keep the page; letters correct; privacy content present | PASS | Public URL, Chrome (Windows), Safari (iOS) |
+| T-18 | links | Click the GitHub links and the e-mail link on the public site; send the form | GitHub profile opens; mail application opens | Both work (me and a friend) | PASS | Public URL, Chrome (Windows), Safari (iOS) |
+| T-19 | deployed-site | Upload the final version over the old files; open education.html?lang=ru and about.html?lang=ru | Course topics and the new hobby groups in Russian | Keys shown instead of texts (subj.ads.desc, about.personal, hobby.proglang): the browser used the old cached i18n/ru.js with the new HTML | FAIL | Public URL, Chrome (Windows) |
+| T-20 | deployed-site | Add a version to every CSS/JS link (`?v=20261211-2`), delete the old files, upload again, repeat T-19 | Texts instead of keys | All texts shown in Russian; i18n/ru.js on the server 11.7 KB | PASS | Public URL, Chrome (Windows) |
 
 ### 7.3 Automated checks
 
@@ -351,10 +372,34 @@ The tool, what it checked, and its real output or score.
 
 | Tool | What it checked | Result |
 | --- | --- | --- |
-| | | |
+| axe-core 4 (in Playwright) | 6 pages × 3 languages, WCAG 2.0/2.1 A and AA + best practice | First run 1 serious rule (color-contrast) on 6 page/language pairs; after fixes 0 violations |
+| Lighthouse 12 (mobile) | Performance, accessibility, best practices, SEO | Final: 100/100/100/100 on index, contact, about, education (ru); before the fix index accessibility 96, contact performance 83 (CLS 0.339) |
+| html-validate (recommended rules) | All 7 HTML source files | Only warnings caused by the keys-only design (empty headings, link text, landmark names before JS fills them); inline style and role="presentation" fixed |
+| linkinator | All internal links of the local site | 13 links scanned, all 200 |
+| Playwright test script | AC-01..AC-10, fallbacks, review fixes | 17 checks, all PASS in the final run |
 
 ```text
-(paste here)
+== axe (first run)
+AXE: {"color-contrast (serious)": ["index-kk", "index-ru", "index-en", "projects-kk", "projects-ru", "projects-en"]}
+.card[href="about.html?lang=en"] > .num | Element has insufficient color contrast of 4.47 (foreground color: #a4651c, background color: #fbf9f4, font size: 9.6pt (12.8px), font weight: normal). Expected contrast ratio of 4.5:1
+== axe (final run, wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice)
+AXE: {}
+== Lighthouse (mobile)
+index {'performance': 100, 'accessibility': 96, 'best-practices': 100, 'seo': 100} weight KB 52.7     (first run)
+contact run 1 perf 83 LCP 1.3 s TBT 70 ms CLS 0.339 FCP 0.8 s                                       (after R-8, regression)
+contact {'performance': 100, 'accessibility': 100, 'best-practices': 100, 'seo': 100} CLS 0          (final)
+index.html?lang=ru performance=100 accessibility=100 best-practices=100 seo=100 total-byte-weight=59.2KB
+== html-validate (source files, final)
+     32   empty-heading
+      8   text-content
+      6   unique-landmark
+     67   wcag/h30
+== linkinator
+✓ Successfully scanned 13 links in 1.087 seconds.
+== Playwright (final run, excerpt)
+AC02 PASS - url=/projects.html?lang=kk, lang=kk, h1=Жобалар
+AC07 PASS - scrollWidth all 21 page/language pairs fit at 320 and 375; menu hidden=True, opens=True, aria-expanded=true
+ERR-dict-missing PASS - kk.js returns 404 -> h1 falls back to English: 'About me'
 ```
 
 ### 7.4 Manual user test
@@ -363,18 +408,18 @@ With at least one other person. Their role, not their name.
 
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
-| | | | |
+| A friend | Browsed the pages on his laptop and on his phone, opened GitHub from the link, wrote me a message through the contact form | Everything worked: the form opened his mail application with the message, the GitHub link opened my profile, the layout worked on both devices | Nothing needed correcting after his test; no defects were reported |
 
 ### 7.5 Security and dependability
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | | |
-| Input validation | | |
-| Secret handling | | |
-| Authentication (`none`, or the threat model) | | |
-| Graceful failure | | |
-| Backup of source files | | |
+| HTTPS | done | InfinityFree's certificate covers the free subdomain; `.htaccess` redirects HTTP to HTTPS (T-16) |
+| Input validation | done | The form checks name (2+), e-mail (pattern) and message (10–1000) in the browser; texts are inserted only with textContent / encodeURIComponent, never innerHTML; the language from ?lang= is whitelisted (T-06, review "Checked and OK") |
+| Secret handling | done | No server code, so no secrets exist; no credentials in the repository or in submission.yml; check_tsis W2 PASS |
+| Authentication (`none`, or the threat model) | none | No login: the site publishes only public data, so nothing needs protecting |
+| Graceful failure | done | Missing dictionary → English fallback; missing app.js → page shown after 1.5 s; unknown URL → 404 page; mail application missing → the address is shown as a plain link (T-14, T-15) |
+| Backup of source files | done | The source is in Git (branch tsis-01 on GitHub), a local copy on my laptop, and the deployed copy on InfinityFree |
 
 ---
 
@@ -386,10 +431,10 @@ What the assistant received, instead of a vague prompt.
 
 | Context | How I gave it |
 | --- | --- |
-| Requirements | |
-| Repository map | |
-| Constraints | |
-| Relevant files | |
+| Requirements | The full assignment (handout + README in the zip) at the start; then report.md §2 with FR, NFR and AC IDs named in every prompt |
+| Repository map | The tsis-01 template folder (zip) and later the sitemap of §4.1; site/README.md and AGENTS.md describe the structure for any agent |
+| Constraints | Stated in the prompts: static only, InfinityFree, no frameworks, texts only in i18n files, never phone / personal e-mail / student ID / address / grades, do not invent anything |
+| Relevant files | Named in each prompt: report.md §2 and §4 for the first version, the axe output and css/style.css for debugging, js/app.js for refactoring, site/ and report.md §1–§4 for the review |
 
 ### 8.2 The agentic review
 
@@ -397,8 +442,24 @@ The prompt you sent the reviewing agent, exactly. It reviews the code against yo
 security, accessibility and maintainability.
 
 ```text
-(paste here)
+You are an independent code reviewer. Do NOT modify any files; read only.
+
+The student's request, verbatim: "Act as a code reviewer agent. Review site/ against my requirements FR-01..FR-10 and NFR-01..NFR-07, security, accessibility and maintainability. List findings with file and line, severity and a suggested fix."
+
+Context you are given:
+- The code: /home/claude/work/tsis-01/site/ (static HTML pages, css/style.css, js/app.js, i18n/kk.js ru.js en.js, .htaccess, README.md, AGENTS.md). It is deployed as static files on InfinityFree (Apache) at https://bekzada-kbtu.page.gd.
+- The requirements: /home/claude/work/tsis-01/report.md, section 2.2 (FR-01..FR-10, NFR-01..NFR-07) and section 2.3 (AC-01..AC-10). Read only sections 1–4 of that report.
+- Constraints: static only, no frameworks, no server code, free hosting, texts must live only in i18n files (NFR-07), no private data (NFR-04).
+- A local copy is served at http://localhost:8765/ if you want to run things (Chrome at /usr/bin/google-chrome, Python playwright installed, axe-core at /home/claude/work/tools/node_modules/axe-core/axe.min.js). Running is optional.
+
+Review against: each FR and NFR, security (HTTPS, headers, injection/XSS in the JS, mailto construction, external links), accessibility (WCAG 2.1 AA: names, labels, focus, contrast, landmarks, lang), maintainability (duplication, structure, consistency of i18n keys across kk/ru/en).
+
+Output format (plain text, no preamble): a numbered list of findings. For each: ID (R-1, R-2…), severity (high / medium / low), file:line, the requirement or area it concerns, what is wrong (concrete evidence), and a suggested fix. Then a short list "Checked and OK" naming requirements you verified as met. Be precise and do not invent problems: every finding must point to real code you read. Aim for 6–12 findings max, most important first.
 ```
+
+The agent was a separate Claude agent with a fresh context (it had not seen how the code was written).
+Its complete answer is Exchange 7 in ai-evidence.md. I verified R-1 myself (privacy.html?lang=ru,
+scrollWidth 408 at 320 px) before deciding.
 
 ### 8.3 Suggestions and decisions
 
@@ -406,11 +467,18 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 1 | R-1: "Конфиденциальность" overflows at 320 px; add overflow-wrap/hyphens and a smaller minimum font size | accepted | Real AC-07/NFR-01 failure that my own test missed (it checked only kk) | T-08 FAIL → T-09 PASS; css/style.css `.page-head h1`; commit @@CP4@@ |
+| 2 | R-2: the focus ring of ҚАЗ/РУС/ENG is clipped by overflow:hidden | accepted | AC-10 requires a visible focus on every button | `.lang` without overflow; R2-focus check PASS; T-12 |
+| 3 | R-3: the logo's aria-label does not contain the visible text "SB" (axe serious) | accepted | NFR-03 says 0 serious violations | brand.home = "SB — Sultan Bekzada, Home" in 3 files; T-11 axe {} |
+| 4 | R-5: footer name in Latin on kk/ru pages, English aria-label on Contact, HTML meta differs from en.js | accepted | FR-02 and NFR-07: every text must change with the language | footer uses `home.name`; new key `contact.links.label`; meta text equal to en.js |
+| 5 | R-7: the form's success message stays in the old language after switching | accepted | FR-02 "changes all texts" | statusKey in js/app.js; R7-status check PASS |
+| 6 | R-4: remove "Robotics" and the two academic hobbies because the report does not list them | corrected | They are true (I told the assistant myself); instead of removing them I made "Robotics" concrete (club, competitions, republican olympiad) and added them to the report | ach.robotics in 3 dictionaries; report §3.1/§3.2 updated |
+| 7 | R-8: if app.js fails the page stays invisible; set the "js" class from app.js | corrected | The first version of the fix caused a layout shift (Lighthouse CLS 0.339, contact performance 83 < NFR-06); corrected with a CSS fallback that shows the page after 1.5 s | T-14; Lighthouse contact 100, CLS 0 |
+| 8 | R-10: long mailto URLs may be cut by some mail clients | corrected | Instead of new JS logic I lowered the message limit from 2000 to 1000 characters | contact.html maxlength="1000" |
+| 9 | Live host sets a cookie, the Privacy page says "no cookies" | accepted | It would be a false statement on my site | privacy.storage.text updated in 3 languages |
+| 10 | R-6: add Content-Security-Policy and HSTS headers to .htaccess | rejected | I cannot verify before the deadline that InfinityFree passes these headers, and a wrong CSP can break the live site; kept as a known limitation and next improvement | §9.1 Known limitations |
+| 11 | R-9: keep the e-mail address in one place only | rejected | Low risk for a one-person site; documented in AGENTS.md instead of adding placeholder logic | site/AGENTS.md "Conventions" |
+| 12 | html-validate unique-landmark / empty-heading on source files | rejected | False positives of the keys-only design (texts filled by JS); fixing them would put texts back into HTML and break NFR-07 | Rendered-DOM validation has no such errors; §4.4 decision 2 |
 
 ---
 

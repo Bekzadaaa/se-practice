@@ -5,6 +5,7 @@
 (function () {
   "use strict";
 
+
   var SUPPORTED = ["kk", "ru", "en"];
   var DEFAULT_LANG = "en";
   var STORAGE_KEY = "lang";
@@ -139,6 +140,7 @@
   /* ---------- contact form (FR-07): validation in the current language, then mailto ---------- */
 
   var shownErrors = {};
+  var statusKey = null; /* R-7: the status message is re-translated when the language changes */
 
   function showError(name, show) {
     var input = field(name);
@@ -153,6 +155,8 @@
     Object.keys(shownErrors).forEach(function (name) {
       if (shownErrors[name]) showError(name, true);
     });
+    var status = document.getElementById("form-status");
+    if (status) status.textContent = statusKey ? t(statusKey) : "";
   }
 
   function isValid(name) {
@@ -179,11 +183,13 @@
         return bad;
       });
       if (invalid.length) {
+        statusKey = null;
         status.textContent = "";
         field(invalid[0]).focus();
         return;
       }
-      status.textContent = t("form.ok");
+      statusKey = "form.ok";
+      status.textContent = t(statusKey);
       window.location.href = buildMailto(field("name").value.trim(), field("email").value.trim(), field("message").value.trim());
     });
 

@@ -36,8 +36,11 @@ body {
   display: flex;
   flex-direction: column;
 }
-.js body { opacity: 0; transition: opacity 0.2s ease; }
-.js.ready body { opacity: 1; }
+/* Hidden until app.js has filled the texts (no layout shift, NFR-06); shown after 1.5 s anyway if the
+   script fails to load (R-8), so the page can never stay invisible. */
+body { opacity: 0; animation: reveal 0s linear 1.5s forwards; }
+.ready body { opacity: 1; animation: none; }
+@keyframes reveal { to { opacity: 1; } }
 img, svg { max-width: 100%; display: block; }
 a { color: var(--accent); text-underline-offset: 3px; }
 a:hover { color: var(--ink); }
@@ -83,13 +86,16 @@ p { margin: 0 0 1em; }
 }
 .site-nav a:hover { background: var(--paper-2); }
 .site-nav a[aria-current="page"] { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
-.lang { display: flex; border: 1px solid var(--ink); border-radius: var(--radius); overflow: hidden; flex: none; }
+.lang { display: flex; border: 1px solid var(--ink); border-radius: var(--radius); flex: none; }  /* R-2: no overflow:hidden, it clipped the focus ring */
 .lang button {
   font: 600 0.78rem/1 var(--mono); letter-spacing: 0.04em;
   background: transparent; color: var(--ink); border: 0; padding: 0.55rem 0.6rem; cursor: pointer;
   min-height: 36px;
 }
 .lang button + button { border-left: 1px solid var(--ink); }
+.lang button:first-child { border-radius: 3px 0 0 3px; }
+.lang button:last-child { border-radius: 0 3px 3px 0; }
+.lang button:focus-visible { position: relative; z-index: 1; }
 .lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .lang button:hover:not([aria-pressed="true"]) { background: var(--paper-2); }
 .menu-btn {
@@ -104,7 +110,7 @@ main { flex: 1; }
 .section { padding: 4.5rem 0; }
 .section + .section { padding-top: 0; }
 .page-head { padding: 4.5rem 0 2.5rem; border-bottom: 1px solid var(--line); margin-bottom: 3rem; }
-.page-head h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; }
+.page-head h1 { font-size: clamp(1.8rem, 7vw, 3.6rem); font-weight: 800; overflow-wrap: anywhere; hyphens: auto; }  /* R-1 */
 .lead { font-size: 1.15rem; color: var(--muted); max-width: 62ch; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
 .panel {
@@ -120,7 +126,7 @@ main { flex: 1; }
 .hero { padding: 5rem 0 4rem; }
 .hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 3rem; align-items: center; }
 .hello { font-family: var(--mono); color: var(--muted); margin-bottom: 0.4rem; }
-.hero h1 { font-size: clamp(2.6rem, 7vw, 5.4rem); font-weight: 800; letter-spacing: -0.04em; margin-bottom: 0.3em; }
+.hero h1 { overflow-wrap: anywhere; font-size: clamp(2.6rem, 7vw, 5.4rem); font-weight: 800; letter-spacing: -0.04em; margin-bottom: 0.3em; }
 .hero h1 .dot { color: var(--accent); }
 .status {
   display: inline-block; font-family: var(--mono); font-size: 0.85rem;
@@ -163,6 +169,8 @@ main { flex: 1; }
 
 /* 6 ---------- inner pages */
 .tags { display: flex; flex-wrap: wrap; gap: 0.6rem; list-style: none; padding: 0; margin: 0; }
+.sub { font-family: var(--mono); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 1.2rem 0 0.6rem; }
+.sub:first-of-type { margin-top: 0.2rem; }
 .tags li { border: 1px solid var(--ink); border-radius: 999px; padding: 0.4rem 0.9rem; background: var(--card); }
 .numbered { list-style: none; padding: 0; margin: 0; counter-reset: item; }
 .numbered li {
@@ -227,6 +235,8 @@ main { flex: 1; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .plot-line { stroke-dashoffset: 0; }
+  body { animation: reveal 0s linear 1.5s forwards !important; }
+  .ready body { animation: none !important; }
 }
 
 /* 10 ---------- tablet and mobile (NFR-01) */

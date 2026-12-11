@@ -19,7 +19,14 @@ blog, analytics, photographs.
   labels on every form field, `alt` on every `<img>`.
 - Style: CSS custom properties in `:root`; keep the "engineering notebook" look (paper, dot grid,
   ink, one green accent). Contrast at least 4.5:1.
+- After changing CSS or JS, raise the `?v=` version in the `<link>` and `<script>` tags of every page
+  (build script in the commit history: same value everywhere), otherwise browsers keep the old files.
 - Code style: 2-space indentation, `"use strict"`, no global variables except `window.I18N`.
+
+- The contact address bek_sultan@kbtu.kz appears in js/app.js (CONTACT_EMAIL), contact.html and the
+  `form.ok` text of the three i18n files: change all of them together (review finding R-9).
+- Exceptions to "texts only in i18n": the `<title>`, the meta description (English fallbacks, kept
+  identical to en.js) and the trilingual `<noscript>` notice.
 
 ## Privacy rules (never break)
 Never add a phone number, personal e-mail, student ID, home address, grades, documents or photos.
