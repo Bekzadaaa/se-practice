@@ -488,12 +488,12 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | | |
 | --- | --- |
-| Public URL (https://…) | |
-| Final commit | |
-| Release tag | |
-| Launch date | |
-| Hosting limitations | |
-| Known limitations | |
+| Public URL (https://…) | https://bekzada-kbtu.page.gd |
+| Final commit | @@CP5@@ |
+| Release tag | tsis-01-release |
+| Launch date | 2026-12-11 |
+| Hosting limitations | InfinityFree free plan: a shared certificate for the free subdomain (no custom SSL); a JavaScript bot check and a technical cookie on the first visit, so automated tools cannot reach the site (Lighthouse and axe were run locally); no PHP mail; daily usage limits; the host had a 502 incident and a DNS error while I created the account |
+| Known limitations | After every change to CSS or JS the `?v=` version must be raised, or visitors keep old cached files (T-19); texts need JavaScript (a trilingual noscript notice is shown); no Content-Security-Policy or HSTS header yet (R-6); the form depends on the visitor's mail application; automated checks ran on a local copy, the public URL was checked by hand |
 
 ### 9.2 Checks on the deployed site
 
@@ -501,11 +501,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | | |
-| Every navigation path | | |
-| Every asset (images, fonts, styles) | | |
-| Every form | | |
-| Mobile layout | | |
+| Every language | PASS | kk, ru, en on all pages, the page is kept when switching; screenshots lang-kk.png, lang-ru.png, lang-en.png |
+| Every navigation path | PASS | All menu items, home cards, footer links and the 404 link Home |
+| Every asset (images, fonts, styles) | PASS | CSS, JS, three dictionaries and the favicon load; no web fonts are used; a cached old dictionary showed keys after re-upload (T-19), fixed with versioned links (T-20) |
+| Every form | PASS | Errors appear in the page language; a valid form opened the mail application (me and a friend) |
+| Mobile layout | PASS | iPhone Safari: one column, menu button opens the navigation (launch-mobile.png) |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
@@ -513,7 +513,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | The final run of check_tsis.py is clean |
 
 ---
 
@@ -527,3 +527,14 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      lang/kk.json, ru.json and en.json made ..." -->
 
 <!-- Write your reflection below this line -->
+
+I started with one detailed prompt that set the structure: seven pages, three languages with a separate dictionary file for each, and a contact form that works through mailto. I left the projects section empty with "(...)" because I hadn't decided what to put there yet. The first version worked right away, but I found a few problems when i checked it. The chart labels were only in English, and the code had an extra key and an unused class. After that I added more content: course topics for seven subjects, hobbies split into personal and academic, and a robotics section . The final site has seven pages in three languages, with 132 keys in each dictionary.
+
+It wasnt enough for me that the code "looked right," so I tested the site after it was live: in Chrome on my computer and in Safari on my iPhone. I went through six pages in each of the three languages and made sure that switching the language keeps you on the same page. First I submitted the form with empty fields, and it showed error messages. With the fields filled in, it opened the mail app. The address /abc shows my own 404 page, and http:// redirects to https;// by itself. I asked a friend to open the site on his laptop and phone. He sent me an email, opened my GitHub and didn't find any problems. Besides checking by hand, I ran 20 automated tests, axe, Lighthouse and an HTML validator.
+
+The most useful bugs were the ones you can't see. The contrast of my amber color was 4.47, and the minimum is 4.5. You can't tell the difference by looking, and changing one color variable fixed it. On a 320 px screen, the word «Конфиденциальность» took up 408 px and broke the layout. My test only checked the Kazakh version, so an AI reviewer agent found this problem instead. It showed me that a test only checks what I put into it. The second lesson was that fixing one problem can cause another. If the app.js file failed to load, the page stayed invisible, even with JavaScript turned on. When I fixed this, the fix caused a layout shift, and my Lighthouse score dropped to 83. After I uploaded the site again, it showed keys like subj.ads.desc instead of text, because the browser was using an old dictionary from its cache. Adding a version number (?v=) to the file address solved it. The InfinityFree hosting had its own issues: I got a DNS error when creating the site, and my archive unpacked into a subfolder called soft.
+
+The site has some weak points. The text loads from the dictionaries, so without JavaScript you cant see it. I didnt add the CSP and HSTS security headers because I couldnt test them on the hosting before the deadline, and a setting I hadnt tested could break the site. The form only works through the user's mail app. I ran the automated tests only on my own computer because the hosting blocks bots. The free hosting uses a shared certificate, has limits and sometimes goes down.
+
+In the next version I want to set up CSP and HSTS, add my own projects with code on GitHub and links, and make a dark theme. My main takeaway: launching a site quickly is only the beginning. Most of the real work is testing it on real devices, in every language and on different screen sizes.
+
