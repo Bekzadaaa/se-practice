@@ -43,7 +43,7 @@ export function checkRequest(input: CheckInput): CheckOutput {
       return {
         isAvailable: false,
         reasonCode,
-        message: `${durationMinutes} minutes is too long: a booking can last at most ${MAX_DURATION} minutes. Choose ${MAX_DURATION} minutes or less, or split it into two bookings.`,
+        message: `${durationMinutes} minutes is too long: a booking can last at most ${MAX_DURATION} minutes. Choose ${MAX_DURATION} minutes or less, or split it into shorter bookings.`,
         request,
       };
     case 'room_blocked':

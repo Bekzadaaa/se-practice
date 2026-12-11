@@ -37,7 +37,11 @@ describe('Week 13 regression: the 121-minute feedback (C1-C7)', () => {
     expect(JSON.stringify(room.bookings)).toBe(frozen);
     expect(room.bookings.map((b) => [b.id, b.start, b.end])).toEqual([['B1', 600, 660], ['B2', 840, 900]]);
   });
-  test('C3 edge: 500 minutes names 500, never the raw text', () => {
-    expect(run('11:30', ' 500 ').message.startsWith('500 minutes is too long')).toBe(true);
+  test('C3 edge: 720 minutes names 720 and advises shorter bookings, never two', () => {
+    const r = run('12:00', ' 720 ');
+    expect(r.reasonCode).toBe('too_long');
+    expect(r.message.startsWith('720 minutes is too long')).toBe(true);
+    expect(r.message).toContain('shorter bookings');
+    expect(r.message).not.toContain('two bookings');
   });
 });
